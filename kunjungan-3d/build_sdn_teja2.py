@@ -17,6 +17,18 @@ OUTPUT_BLEND = os.path.join(SCRIPT_DIR, "SDN_Teja_II.blend")
 # Model web dipakai halaman /kunjungan
 OUTPUT_GLB = os.path.join(SCRIPT_DIR, "..", "public", "models", "sdn_teja_ii.glb")
 PREVIEW_PNG = os.path.join(SCRIPT_DIR, "preview_school.png")
+# Gambar peta mini (tampak atas ortografis) untuk mode Jelajah di web
+OUTPUT_MINIMAP = os.path.join(SCRIPT_DIR, "..", "public", "models", "minimap.jpg")
+MINIMAP_CENTER = (-1.65, -6.0)   # tengah halaman sekolah (Blender X, Y)
+MINIMAP_SIZE = (38.0, 76.0)      # lebar x tinggi area peta dalam meter (harus sama dengan app/utils/kunjungan.ts)
+
+# Variabel lingkungan untuk iterasi cepat / pengujian:
+#   KUNJUNGAN_SKIP_PREVIEW=1  lewati render pratinjau
+#   KUNJUNGAN_DRACO=0         ekspor GLB tanpa kompresi Draco
+#   KUNJUNGAN_GLB_OUT=path    tulis GLB ke lokasi lain
+SKIP_PREVIEW = os.environ.get("KUNJUNGAN_SKIP_PREVIEW") == "1"
+USE_DRACO = os.environ.get("KUNJUNGAN_DRACO", "1") != "0"
+OUTPUT_GLB = os.environ.get("KUNJUNGAN_GLB_OUT", OUTPUT_GLB)
 
 
 def clear_scene():
@@ -363,6 +375,15 @@ def create_materials():
         "binder_green": make_principled_mat("MAT_Map_Hijau", (0.18, 0.56, 0.32), roughness=0.55),
         "steel_grey": make_principled_mat("MAT_Besi_Abu", (0.62, 0.64, 0.66), roughness=0.40, metallic=0.55),
         "plastic_dark": make_principled_mat("MAT_Plastik_Gelap", (0.06, 0.07, 0.08), roughness=0.35),
+        "kasur": make_principled_mat("MAT_Kasur_Putih", (0.95, 0.95, 0.97), roughness=0.80),
+        "keramik_putih": make_principled_mat("MAT_Keramik_Putih", (0.96, 0.97, 0.97), roughness=0.18),
+        "lubang_kloset": make_principled_mat("MAT_Lubang_Kloset", (0.12, 0.16, 0.18), roughness=0.10),
+        "ember": make_principled_mat("MAT_Ember_Biru", (0.12, 0.42, 0.82), roughness=0.40),
+        "gayung": make_principled_mat("MAT_Gayung_Merah", (0.86, 0.20, 0.18), roughness=0.40),
+        "air": make_principled_mat("MAT_Air", (0.30, 0.55, 0.70), roughness=0.05),
+        "tebing": make_principled_mat("MAT_Tebing_Tanah", (0.58, 0.36, 0.22), roughness=0.95),
+        "aspal": make_principled_mat("MAT_Jalan_Aspal", (0.20, 0.21, 0.23), roughness=0.92),
+        "sprei": make_principled_mat("MAT_Sprei_Biru", (0.55, 0.78, 0.86), roughness=0.85),
     }
 
 
@@ -561,6 +582,22 @@ def add_room_sign(parent, prefix, label, x, y, z_center, col, mats):
     txt_obj.parent = parent
 
 
+def add_room_zone(parent, name, label, x0, x1, y0, y1, z0, height, col):
+    """Zona ruangan tak terlihat (Empty kubus) untuk web: menentukan ruangan tempat pengunjung berada.
+
+    Empty CUBE berukuran ±1 dikali skala, jadi di Three.js kotak dunianya = sudut (±1, ±1, ±1) x matrixWorld.
+    """
+    zone = bpy.data.objects.new(f"ROOM_{name}", None)
+    zone.empty_display_type = 'CUBE'
+    zone.location = ((x0 + x1) / 2.0, (y0 + y1) / 2.0, z0 + height / 2.0)
+    zone.scale = ((x1 - x0) / 2.0, (y1 - y0) / 2.0, height / 2.0)
+    zone.parent = parent
+    link_obj(zone, col)
+    zone["room_zone"] = 1
+    zone["room"] = label
+    return zone
+
+
 def add_door_unit(parent, prefix, x, y, z_floor, width, height, col, mats, wall_thick=0.15, double=True, swing=1, room=""):
     """Kusen + daun pintu yang bisa dibuka.
 
@@ -715,6 +752,15 @@ class BoxBatch:
             bmesh.ops.rotate(bm, cent=(0.0, 0.0, 0.0), matrix=Matrix.Rotation(rot_z, 3, 'Z'), verts=verts)
         bmesh.ops.translate(bm, vec=local_point(origin, rot_z, offset), verts=verts)
 
+    def place_cylinder(self, mat, radius_bottom, radius_top, height, offset, origin, rot_z=0.0, segments=14):
+        """Tambah silinder/kerucut terpancung tegak (dasar di offset z) relatif terhadap origin."""
+        if mat.name not in self.groups:
+            self.groups[mat.name] = (mat, bmesh.new())
+        bm = self.groups[mat.name][1]
+        verts = bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=radius_bottom, radius2=radius_top, depth=height)["verts"]
+        cx, cy, cz = local_point(origin, rot_z, offset)
+        bmesh.ops.translate(bm, vec=(cx, cy, cz + height / 2.0), verts=verts)
+
     def build(self):
         objs = []
         for mat_name, (mat, bm) in self.groups.items():
@@ -753,6 +799,11 @@ class MirroredBatch:
 
     def add_collider(self, origin, rot_z, half_x, half_y, height):
         self.batch.add_collider((self.xa + self.xb - origin[0], origin[1], origin[2]), -rot_z, half_x, half_y, height)
+
+    def place_cylinder(self, mat, radius_bottom, radius_top, height, offset, origin, rot_z=0.0, segments=14):
+        mirrored_origin = (self.xa + self.xb - origin[0], origin[1], origin[2])
+        mirrored_offset = (-offset[0], offset[1], offset[2])
+        self.batch.place_cylinder(mat, radius_bottom, radius_top, height, mirrored_offset, mirrored_origin, -rot_z, segments)
 
 
 def local_point(origin, rot_z, offset):
@@ -828,7 +879,160 @@ def add_cupboard(batch, mats, origin, rot, width=1.00, depth=0.45, height=1.80):
     batch.add_collider(origin, rot, width / 2.0, depth / 2.0 + 0.04, height)
 
 
-def furnish_classroom(batch, mats, x0, x1, y0, y1, z, n_students):
+def add_squat_toilet(batch, mats, origin, rot):
+    """Kloset jongkok keramik putih dengan pijakan kaki; lubang di sisi +Y lokal."""
+    batch.place(mats["keramik_putih"], (0.44, 0.58, 0.05), (0.0, 0.0, 0.025), origin, rot)
+    batch.place(mats["lubang_kloset"], (0.20, 0.30, 0.008), (0.0, 0.08, 0.052), origin, rot)
+    for side in (-1, 1):
+        batch.place(mats["keramik_putih"], (0.11, 0.24, 0.03), (side * 0.15, -0.14, 0.065), origin, rot)
+    # Rendah sekali, tapi tetap dicatat agar pengunjung tidak berdiri di atas kloset
+    batch.add_collider(origin, rot, 0.22, 0.29, 0.50)
+
+
+def add_bucket_with_scoop(batch, mats, origin, rot):
+    """Ember plastik biru berisi air dengan gayung merah."""
+    batch.place_cylinder(mats["ember"], 0.13, 0.16, 0.32, (0.0, 0.0, 0.0), origin, rot)
+    batch.place_cylinder(mats["air"], 0.145, 0.145, 0.01, (0.0, 0.0, 0.27), origin, rot)
+    batch.place_cylinder(mats["gayung"], 0.07, 0.08, 0.09, (0.03, 0.02, 0.26), origin, rot)
+    batch.place(mats["gayung"], (0.03, 0.16, 0.025), (0.03, 0.15, 0.33), origin, rot)
+    # Lebih tinggi dari ember aslinya agar tidak dianggap anak tangga oleh mode jalan
+    batch.add_collider(origin, rot, 0.17, 0.17, 0.60)
+
+
+def add_washbasin(batch, mats, origin, rot):
+    """Wastafel berkaki dengan keran dan cermin di dinding; menghadap +Y lokal, origin di muka dinding."""
+    batch.place(mats["keramik_putih"], (0.16, 0.16, 0.72), (0.0, 0.18, 0.36), origin, rot)  # kaki
+    batch.place(mats["keramik_putih"], (0.52, 0.40, 0.16), (0.0, 0.22, 0.80), origin, rot)  # mangkuk
+    batch.place(mats["air"], (0.40, 0.28, 0.01), (0.0, 0.24, 0.885), origin, rot)
+    batch.place(mats["metal_pole"], (0.04, 0.04, 0.14), (0.0, 0.06, 0.95), origin, rot)  # keran
+    batch.place(mats["metal_pole"], (0.03, 0.12, 0.03), (0.0, 0.11, 1.01), origin, rot)
+    batch.place(mats["metal_pole"], (0.50, 0.02, 0.64), (0.0, 0.01, 1.55), origin, rot)  # bingkai cermin
+    batch.place(mats["glass"], (0.46, 0.02, 0.60), (0.0, 0.02, 1.55), origin, rot)
+    batch.add_collider(local_point(origin, rot, (0.0, 0.22, 0.0)), rot, 0.27, 0.21, 0.95)
+
+
+def furnish_toilet_stalls(batch, mats, stalls, y_back, z):
+    """Isi tiap bilik toilet: kloset jongkok di tengah dekat dinding belakang, ember di pojok."""
+    for sx0, sx1 in stalls:
+        cx = (sx0 + sx1) / 2.0
+        add_squat_toilet(batch, mats, (cx, y_back - 0.70, z), FACE_NEG_Y)
+        add_bucket_with_scoop(batch, mats, (sx1 - 0.24, y_back - 0.26, z), FACE_NEG_Y)
+
+
+def add_uks_bed(batch, mats, origin, rot):
+    """Tempat tidur UKS 90 x 190 cm; kepala di sisi +Y lokal."""
+    for lx in (-0.42, 0.42):
+        for ly in (-0.92, 0.92):
+            batch.place(mats["steel_grey"], (0.04, 0.04, 0.50), (lx, ly, 0.25), origin, rot)
+    for lx in (-0.42, 0.42):
+        batch.place(mats["steel_grey"], (0.04, 1.88, 0.05), (lx, 0.0, 0.47), origin, rot)
+    batch.place(mats["steel_grey"], (0.88, 0.04, 0.45), (0.0, 0.94, 0.72), origin, rot)  # kepala
+    batch.place(mats["kasur"], (0.84, 1.84, 0.14), (0.0, 0.0, 0.56), origin, rot)
+    batch.place(mats["sprei"], (0.86, 1.20, 0.02), (0.0, -0.30, 0.64), origin, rot)
+    batch.place(mats["kasur"], (0.58, 0.32, 0.10), (0.0, 0.70, 0.68), origin, rot)  # bantal
+    batch.add_collider(origin, rot, 0.46, 0.96, 0.95)
+
+
+def add_medicine_cabinet(batch, mats, origin, rot):
+    """Lemari obat putih berpintu kaca dengan tanda palang merah; menghadap +Y lokal."""
+    w, d, h = 0.90, 0.40, 1.80
+    batch.place(mats["whiteboard"], (w, d, h), (0.0, 0.0, h / 2.0), origin, rot)
+    for side in (-1, 1):
+        batch.place(mats["glass"], (w / 2.0 - 0.05, 0.02, 0.95), (side * w / 4.0, d / 2.0 + 0.01, 1.20), origin, rot)
+        batch.place(mats["whiteboard"], (w / 2.0 - 0.05, 0.02, 0.55), (side * w / 4.0, d / 2.0 + 0.01, 0.36), origin, rot)
+    batch.place(mats["flag_red"], (0.22, 0.02, 0.07), (0.0, d / 2.0 + 0.025, 1.62), origin, rot)
+    batch.place(mats["flag_red"], (0.07, 0.02, 0.22), (0.0, d / 2.0 + 0.025, 1.62), origin, rot)
+    batch.add_collider(origin, rot, w / 2.0, d / 2.0 + 0.03, h)
+
+
+def add_side_table_p3k(batch, mats, origin, rot):
+    """Meja kecil dengan kotak P3K putih bertanda palang merah."""
+    batch.place(mats["wood_light"], (0.80, 0.45, 0.03), (0.0, 0.0, 0.735), origin, rot)
+    for lx in (-0.37, 0.37):
+        for ly in (-0.19, 0.19):
+            batch.place(mats["furniture_frame"], (0.03, 0.03, 0.72), (lx, ly, 0.36), origin, rot)
+    batch.place(mats["whiteboard"], (0.36, 0.22, 0.20), (-0.12, 0.0, 0.85), origin, rot)
+    batch.place(mats["flag_red"], (0.12, 0.01, 0.04), (-0.12, 0.115, 0.86), origin, rot)
+    batch.place(mats["flag_red"], (0.04, 0.01, 0.12), (-0.12, 0.115, 0.86), origin, rot)
+    batch.add_collider(origin, rot, 0.40, 0.23, 0.95)
+
+
+def add_body_scale(batch, mats, origin, rot):
+    """Timbangan badan berdiri dengan tiang pengukur tinggi."""
+    batch.place(mats["steel_grey"], (0.36, 0.40, 0.06), (0.0, 0.0, 0.03), origin, rot)
+    batch.place(mats["steel_grey"], (0.04, 0.04, 1.45), (0.0, 0.18, 0.75), origin, rot)
+    batch.place(mats["plastic_dark"], (0.22, 0.08, 0.14), (0.0, 0.16, 1.10), origin, rot)
+    batch.add_collider(origin, rot, 0.20, 0.22, 1.50)
+
+
+def add_bookshelf(batch, mats, origin, rot, width=1.20, height=1.80, depth=0.35, variant=0):
+    """Rak buku kayu 5 tingkat berisi deretan buku warna-warni; menghadap +Y lokal."""
+    t = 0.03
+    batch.place(mats["wood_dark"], (width, t, height), (0.0, -depth / 2.0 + t / 2.0, height / 2.0), origin, rot)  # punggung
+    for sx in (-1, 1):
+        batch.place(mats["wood_dark"], (t, depth, height), (sx * (width / 2.0 - t / 2.0), 0.0, height / 2.0), origin, rot)
+    shelf_z = [0.06, 0.42, 0.78, 1.14, 1.50, height - t / 2.0]
+    for sz in shelf_z:
+        batch.place(mats["wood_dark"], (width - 2 * t, depth, t), (0.0, 0.0, sz), origin, rot)
+    colors = ["binder_red", "binder_blue", "binder_green", "paper_yellow", "wood_light"]
+    inner = width - 2 * t - 0.04
+    for level, sz in enumerate(shelf_z[:-1]):
+        segs = 4
+        seg_w = inner / segs
+        for i in range(segs):
+            key = colors[(i + level + variant) % len(colors)]
+            book_h = 0.24 + 0.05 * ((i * 7 + level * 3 + variant) % 3)
+            bx = -inner / 2.0 + seg_w * (i + 0.5)
+            batch.place(mats[key], (seg_w - 0.02, depth - 0.08, book_h), (bx, 0.01, sz + t / 2.0 + book_h / 2.0), origin, rot)
+    batch.add_collider(origin, rot, width / 2.0, depth / 2.0, height)
+
+
+def add_reading_table(batch, mats, origin, seats_per_side=2):
+    """Meja baca 160 x 80 cm memanjang di sumbu X lokal, kursi di kedua sisi panjang."""
+    top_h = 0.72
+    batch.place(mats["wood_light"], (1.60, 0.80, 0.04), (0.0, 0.0, top_h - 0.02), origin, 0.0)
+    for lx in (-0.74, 0.74):
+        for ly in (-0.34, 0.34):
+            batch.place(mats["furniture_frame"], (0.05, 0.05, top_h - 0.04), (lx, ly, (top_h - 0.04) / 2.0), origin, 0.0)
+    batch.add_collider(origin, 0.0, 0.80, 0.40, top_h)
+    offsets = [-0.40, 0.40] if seats_per_side == 2 else [0.0]
+    for cx in offsets:
+        add_chair(batch, mats, (origin[0] + cx, origin[1] - 0.62, origin[2]), FACE_POS_Y)
+        add_chair(batch, mats, (origin[0] + cx, origin[1] + 0.62, origin[2]), FACE_NEG_Y)
+
+
+def furnish_uks(batch, mats, x0, x1, y0, y1, z):
+    """Ruang UKS (koordinat lokal gedung 5).
+
+    Pintu barat (y0) dan timur (y1) ada di tengah ruangan, jadi lajur x di tengah dibiarkan kosong:
+    2 tempat tidur di dinding utara (x0), lemari obat, meja P3K, dan timbangan di dinding sekat (x1).
+    """
+    for by in (-1.15, 1.05):
+        add_uks_bed(batch, mats, (x0 + 0.48, by, z), FACE_POS_Y)
+    add_medicine_cabinet(batch, mats, (x1 - 0.21, 1.35, z), FACE_NEG_X)
+    add_side_table_p3k(batch, mats, (x1 - 0.24, -1.20, z), FACE_NEG_X)
+    add_body_scale(batch, mats, (x1 - 0.24, 0.05, z), FACE_NEG_X)
+
+
+def furnish_library(batch, mats, x0, x1, y0, y1, z):
+    """Perpustakaan (koordinat lokal gedung 5).
+
+    Pintu ganda di dinding barat (y0) dekat sekat UKS (x0). Rak buku di dinding selatan (x1) dan sekat (x0),
+    4 meja baca di tengah, meja pustakawan dengan komputer di dinding barat dekat pintu.
+    """
+    for i, ry in enumerate((-2.6, -1.3, 0.0, 1.3, 2.6)):
+        add_bookshelf(batch, mats, (x1 - 0.18, ry, z), FACE_NEG_X, variant=i)
+    for i, ry in enumerate((0.6, 1.9)):
+        add_bookshelf(batch, mats, (x0 + 0.18, ry, z), FACE_POS_X, variant=i + 2)
+    for tx in (0.9, 3.2):
+        for ty in (-0.9, 1.4):
+            add_reading_table(batch, mats, (tx, ty, z))
+    desk = (0.3, y0 + 0.90, z)
+    add_teacher_desk(batch, mats, desk, FACE_POS_Y)
+    add_computer(batch, mats, desk, FACE_POS_Y)
+
+
+def furnish_classroom(batch, mats, x0, x1, y0, y1, z, n_students, row_start=2.45, row_pitch=1.05, cupboards="right"):
     """Isi ruang kelas.
 
     Papan tulis dan meja guru di dinding kiri (x0), siswa menghadap -X, lemari di dinding kanan (x1).
@@ -837,8 +1041,12 @@ def furnish_classroom(batch, mats, x0, x1, y0, y1, z, n_students):
     ymid = (y0 + y1) / 2.0
     add_whiteboard(batch, mats, (x0, ymid, z), FACE_POS_X)
     add_teacher_desk(batch, mats, (x0 + 1.15, y1 - 1.45, z), FACE_POS_X)
-    for cy in (y1 - 0.75, y1 - 1.80):
-        add_cupboard(batch, mats, (x1 - 0.23, cy, z), FACE_NEG_X)
+    if cupboards == "right":
+        for cy in (y1 - 0.75, y1 - 1.80):
+            add_cupboard(batch, mats, (x1 - 0.23, cy, z), FACE_NEG_X)
+    else:
+        # Dinding kanan dipakai hal lain (mis. komputer): satu lemari di pojok belakang dekat papan tulis
+        add_cupboard(batch, mats, (x0 + 0.70, y1 - 0.23, z), FACE_NEG_Y)
 
     n_desks = math.ceil(n_students / 2)
     cols = [ymid - 1.8, ymid + 0.2, ymid + 2.2]
@@ -846,7 +1054,7 @@ def furnish_classroom(batch, mats, x0, x1, y0, y1, z, n_students):
     placed = 0
     row = 0
     while placed < n_desks:
-        dx = x0 + 2.45 + row * 1.05
+        dx = x0 + row_start + row * row_pitch
         for cy in cols:
             if placed >= n_desks:
                 break
@@ -1148,6 +1356,17 @@ def build_uks_perpus_block(world_pos, col, mats):
             if obj.name.startswith(f"{name}_PorticoRoof_{p_idx}_") and obj != p_anchor:
                 obj.parent = p_anchor
 
+    # Perabot: UKS (x -5.5..-2.5) dan Perpustakaan (x -2.5..+5.5), lantai di plinth + 0.03
+    furniture = BoxBatch(f"{name}_Perabot", root, col)
+    fz = plinth_h + 0.03
+    fy0 = -depth / 2.0 + wall_t
+    fy1 = depth / 2.0 - wall_t
+    furnish_uks(furniture, mats, -total_len / 2.0 + wall_t, -2.5 - wall_t / 2.0, fy0, fy1, fz)
+    furnish_library(furniture, mats, -2.5 + wall_t / 2.0, total_len / 2.0 - wall_t, fy0, fy1, fz)
+    furniture.build()
+    add_room_zone(root, f"{name}_UKS", "UKS", -total_len / 2.0, -2.5, -depth / 2.0, depth / 2.0, plinth_h, wall_h, col)
+    add_room_zone(root, f"{name}_Perpus", "Perpustakaan", -2.5, total_len / 2.0, -depth / 2.0, depth / 2.0, plinth_h, wall_h, col)
+
     return root
 
 
@@ -1225,11 +1444,13 @@ def build_school_block(name, world_pos, rot_z_deg, rooms, depth, veranda_depth, 
                     {"x": rcx - 0.48, "w": 0.72, "z0": 0.0, "z1": 2.05},
                     {"x": rcx + 0.48, "w": 0.72, "z0": 0.0, "z1": 2.05},
                 ]
+                # Dinding dalam dibangun relatif terhadap tengah ruangan ini (rcx), bukan tengah gedung
                 inner_anchor = bpy.data.objects.new(f"{name}_InnerWC_Anchor_{r_idx}", None)
-                inner_anchor.location = (0.0, 0.0, plinth_h)
+                inner_anchor.location = (rcx, 0.0, plinth_h)
                 inner_anchor.parent = root
                 link_obj(inner_anchor, col)
-                build_wall_segment_with_openings(inner_anchor, f"{name}_InnerWC_{r_idx}", rlen - 0.15, wall_h, wall_t, inner_y, col, mats, inner_openings)
+                inner_local = [{**iop, "x": iop["x"] - rcx} for iop in inner_openings]
+                build_wall_segment_with_openings(inner_anchor, f"{name}_InnerWC_{r_idx}", rlen - 0.15, wall_h, wall_t, inner_y, col, mats, inner_local)
                 for i_idx, iop in enumerate(inner_openings):
                     add_door_unit(root, f"{name}_InnerDoor_{r_idx}_{i_idx}", iop["x"], inner_y, plinth_h, iop["w"], 2.05, col, mats, double=False, room=room_label)
             else:
@@ -1240,6 +1461,24 @@ def build_school_block(name, world_pos, rot_z_deg, rooms, depth, veranda_depth, 
                     add_door_unit(root, f"{name}_Door_{r_idx}_{d}", dx, front_y, plinth_h, 0.80, 2.10, col, mats, double=False, room=room_label)
             back_openings.append({"x": rcx, "w": 0.80, "z0": 2.00, "z1": 2.45})
             add_window_unit(root, f"{name}_BVB_{r_idx}", rcx, back_y, plinth_h + 2.00, 0.80, 0.45, col, mats, bays=2)
+
+            # Bilik toilet: sekat keramik, kloset jongkok, dan ember; wastafel di ruang depan WC Guru
+            tx0 = x_start + (wall_t if r_idx == 0 else wall_t / 2.0)
+            tx1 = x_start + rlen - (wall_t if r_idx == len(rooms) - 1 else wall_t / 2.0)
+            ty_back = back_y - wall_t / 2.0
+            tz = plinth_h + 0.03
+            if room.get("recessed_entry", False):
+                ty_front = inner_y + wall_t / 2.0
+                split = rcx
+            else:
+                ty_front = front_y + wall_t / 2.0
+                split = x_start + rlen / 2.0
+            sekat = create_box(f"{name}_Sekat_{r_idx}", (0.10, ty_back - ty_front, wall_h - 0.05), (split, (ty_front + ty_back) / 2.0, plinth_h + (wall_h - 0.05) / 2.0), col, mats["ceramic_wc"])
+            sekat.parent = root
+            furnish_toilet_stalls(furniture, mats, [(tx0, split - 0.05), (split + 0.05, tx1)], ty_back, tz)
+            if room.get("recessed_entry", False):
+                lobby_y = (front_y + wall_t / 2.0 + inner_y - wall_t / 2.0) / 2.0
+                add_washbasin(furniture, mats, (tx0, lobby_y, tz), FACE_POS_X)
         elif labkom_mode:
             # Labkom / Kelas I (8.00m): 3 symmetrical 2.67m bays matching real photo & ARS-40/41
             # Center bay: double door + integrated transom (0.0 .. 2.50m)
@@ -1317,6 +1556,8 @@ def build_school_block(name, world_pos, rot_z_deg, rooms, depth, veranda_depth, 
             furnish_teacher_room(room_batch, mats, fx0, fx1, fy0, fy1, fz)
         elif furnish == "kepsek":
             furnish_headmaster_room(room_batch, mats, fx0, fx1, fy0, fy1, fz)
+
+        add_room_zone(root, f"{name}_{r_idx}", room_label, x_start, x_start + rlen, -depth / 2.0, depth / 2.0, plinth_h, wall_h, col)
 
         x_start += rlen
 
@@ -1528,8 +1769,8 @@ def build_flagpole(loc, col, mats):
     create_box("PRP_Flag_Putih", (1.35, 0.02, 0.45), (loc[0] + 0.70, loc[1], 6.95), col, mats["flag_white"])
 
 
-def build_tree(name, loc, scale, col, mats):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.16 * scale, depth=2.2 * scale, location=(loc[0], loc[1], 1.1 * scale))
+def build_tree(name, loc, scale, col, mats, base_z=0.0):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.16 * scale, depth=2.2 * scale, location=(loc[0], loc[1], base_z + 1.1 * scale))
     trunk = bpy.context.active_object
     trunk.name = f"{name}_Trunk"
     trunk.data.materials.append(mats["bark"])
@@ -1540,20 +1781,124 @@ def build_tree(name, loc, scale, col, mats):
         (0.5, 0.3, 2.4, 0.9),
         (-0.5, -0.2, 2.5, 0.95),
     ]):
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=rad * scale, location=(loc[0] + dx * scale, loc[1] + dy * scale, dz * scale))
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=rad * scale, location=(loc[0] + dx * scale, loc[1] + dy * scale, base_z + dz * scale))
         canopy = bpy.context.active_object
         canopy.name = f"{name}_Canopy_{i}"
         canopy.data.materials.append(mats["foliage"])
         link_obj(canopy, col)
 
 
+# Batas barat daya halaman (koordinat Blender: X timur, Y utara), dari tembok selatan ke tembok barat.
+# Di luar garis ini (sisi barat daya) tanahnya jurang.
+JURANG_LINE = [
+    (0.0, -42.0), (0.2, -34.5), (0.3, -27.5), (-1.5, -23.5), (-5.0, -18.5),
+    (-8.6, -15.0), (-11.8, -10.7), (-15.8, -7.2), (-19.0, -4.2),
+]
+# Garis diperpanjang lurus ke luar halaman agar tepi jurang menerus di luar tembok
+JURANG_EDGE = [(0.0, -70.0)] + JURANG_LINE + [(-70.0, 43.6)]
+JURANG_REGION = JURANG_EDGE + [(-70.0, -70.0)]
+JURANG_MAX_DEPTH = 12.0
+
+
+def _dist_to_polyline(px, py, pts):
+    best = float("inf")
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        dx, dy = bx - ax, by - ay
+        t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.hypot(px - (ax + t * dx), py - (ay + t * dy)))
+    return best
+
+
+def _point_in_polygon(px, py, poly):
+    inside = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if (yi > py) != (yj > py) and px < (xj - xi) * (py - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def jurang_depth(x, y):
+    """Kedalaman tanah di (x, y): 0 di dalam halaman, makin dalam menjauhi tembok jurang (maks. 12 m)."""
+    if not _point_in_polygon(x, y, JURANG_REGION):
+        return 0.0
+    d = _dist_to_polyline(x, y, JURANG_EDGE)
+    return min(JURANG_MAX_DEPTH, max(0.0, d - 0.8) * 0.9)
+
+
+def build_ground_with_ravine(col, mats, x_range=(-45.0, 45.0), y_range=(-60.0, 50.0), step=1.0):
+    """Tanah sekitar sekolah sebagai grid; sisi barat daya garis jurang menurun membentuk tebing."""
+    nx = int((x_range[1] - x_range[0]) / step)
+    ny = int((y_range[1] - y_range[0]) / step)
+    mesh = bpy.data.meshes.new("ENV_Ground_Mesh")
+    bm = bmesh.new()
+    grid = []
+    for j in range(ny + 1):
+        row = []
+        y = y_range[0] + j * step
+        for i in range(nx + 1):
+            x = x_range[0] + i * step
+            row.append(bm.verts.new((x, y, -0.01 - jurang_depth(x, y))))
+        grid.append(row)
+    for j in range(ny):
+        for i in range(nx):
+            v00, v10 = grid[j][i], grid[j][i + 1]
+            v01, v11 = grid[j + 1][i], grid[j + 1][i + 1]
+            # Dibelah sejajar arah tepi jurang (barat laut - tenggara) agar tepinya tidak bergerigi
+            for tri in ((v00, v10, v01), (v10, v11, v01)):
+                face = bm.faces.new(tri)
+                # Lereng & dasar jurang berwarna tanah, permukaan datar tetap warna halaman luar
+                if max(-v.co.z for v in tri) > 0.3:
+                    face.material_index = 1
+    bm.to_mesh(mesh)
+    bm.free()
+    ground = bpy.data.objects.new("ENV_Ground_Grass", mesh)
+    ground.data.materials.append(mats["grass"])
+    ground.data.materials.append(mats["tebing"])
+    link_obj(ground, col)
+    return ground
+
+
+def build_jurang_wall(col, mats, height=1.8, thick=0.25):
+    """Tembok putih mengikuti garis jurang, digabung jadi satu mesh.
+
+    Penghalang mode jalan dicatat per potongan 0,5 m: kotak pembatas sumbu-sejajar dari segmen diagonal
+    yang panjang akan menutup area yang jauh lebih luas dari temboknya.
+    """
+    batch = BoxBatch("ENV_Tembok_Jurang", None, col)
+    for (ax, ay), (bx, by) in zip(JURANG_LINE, JURANG_LINE[1:]):
+        length = math.hypot(bx - ax, by - ay)
+        angle = math.atan2(by - ay, bx - ax)
+        mid = ((ax + bx) / 2.0, (ay + by) / 2.0, 0.0)
+        batch.place(mats["fence"], (length + thick, thick, height), (0.0, 0.0, height / 2.0), mid, angle)
+        pieces = max(1, math.ceil(length / 0.5))
+        for k in range(pieces):
+            t = (k + 0.5) / pieces
+            batch.add_collider((ax + (bx - ax) * t, ay + (by - ay) * t, 0.0), angle, length / pieces / 2.0 + 0.02, thick / 2.0, height)
+    batch.build()
+
+
 def build_site_and_fence(col, mats):
-    # Outer surrounding terrain
-    create_box("ENV_Ground_Grass", (90.0, 110.0, 0.2), (0.0, -5.0, -0.11), col, mats["grass"])
-    # Compound perimeter (34.7m x 72m: X from -19 to +15.7, Y from -42 to +30)
-    # East buildings (Bangunan 2 & 3) sit flush on East boundary X=+15.7!
-    yard = create_box("ENV_School_Yard", (34.7, 72.0, 0.06), (-1.65, -6.0, -0.02), col, mats["paving_yard"])
-    # Assign 1:1 meter planar UV so packed paving texture exports cleanly to GLB/Three.js
+    # Tanah sekitar sekolah, menurun menjadi jurang di luar garis barat daya
+    build_ground_with_ravine(col, mats)
+    # Halaman paving: persegi panjang 34,7 x 72 m (X -19..+15,7; Y -42..+30) dipotong garis jurang
+    yard_outline = [(-19.0, 30.0)] + list(reversed(JURANG_LINE)) + [(15.7, -42.0), (15.7, 30.0)]
+    yard_mesh = bpy.data.meshes.new("ENV_School_Yard_Mesh")
+    ybm = bmesh.new()
+    yverts = [ybm.verts.new((x, y, 0.01)) for x, y in yard_outline]
+    yface = ybm.faces.new(yverts)
+    ybm.normal_update()
+    if yface.normal.z < 0:
+        yface.normal_flip()
+    ybm.to_mesh(yard_mesh)
+    ybm.free()
+    yard = bpy.data.objects.new("ENV_School_Yard", yard_mesh)
+    yard.data.materials.append(mats["paving_yard"])
+    link_obj(yard, col)
+    # UV planar 1:1 meter agar tekstur paving terekspor rapi ke GLB/Three.js
     uv_layer = yard.data.uv_layers.new(name="UVMap")
     for poly in yard.data.polygons:
         for loop_idx in poly.loop_indices:
@@ -1572,8 +1917,17 @@ def build_site_and_fence(col, mats):
     build_flagpole((-1.0, 14.2, 0.0), col, mats)
 
     # Tembok putih keliling: selatan (Y=-42) dan barat (X=-19, dari tembok selatan sampai pagar utara Y=+30)
-    create_box("ENV_Fence_S", (34.9, 0.25, 1.8), (-1.65, -42.0, 0.9), col, mats["fence"])
-    create_box("ENV_Fence_W", (0.25, 72.0, 1.8), (-19.0, -6.0, 0.9), col, mats["fence"])
+    # Tembok selatan dari garis jurang (X=0) sampai batas timur, tembok barat dari garis jurang sampai pagar utara
+    sx0 = JURANG_LINE[0][0] - 0.12
+    create_box("ENV_Fence_S", (15.8 - sx0, 0.25, 1.8), ((sx0 + 15.8) / 2.0, -42.0, 0.9), col, mats["fence"])
+    wy0 = JURANG_LINE[-1][1] - 0.12
+    create_box("ENV_Fence_W", (0.25, 30.0 - wy0, 1.8), (-19.0, (wy0 + 30.0) / 2.0, 0.9), col, mats["fence"])
+    build_jurang_wall(col, mats)
+
+    # Jalan desa di sisi timur: lebar 3,5 m (muat 1 mobil + 1 motor), tepinya 0,5 m dari dinding bangunan (X=+15,7)
+    road_x0 = 15.7 + 0.5
+    road_w = 3.5
+    create_box("ENV_Jalan_Timur", (road_w, 110.0, 0.04), (road_x0 + road_w / 2.0, -5.0, 0.0), col, mats["aspal"])
 
     # North Fence behind Bangunan 1 (Y=+30.0, X from -19.0 to +15.7):
     # Blue pillars + low blue curb + black vertical & horizontal iron grid bars (besi kecil bergaris)
@@ -1650,8 +2004,9 @@ def build_site_and_fence(col, mats):
     if fill_top - fill_bot > 0.01:
         create_box("ENV_Fence_E_UKS_End", (0.20, fill_top - fill_bot, 1.55), (15.7, (fill_top + fill_bot) / 2.0, 0.775), col, mats["fence"])
 
-    # Plang sekolah di luar pagar timur, di samping pohon dekat gerbang kecil, menghadap jalan
-    build_school_signboard((16.7, 25.6), col, mats)
+    # Plang sekolah di samping pohon dekat gerbang kecil
+    # Di dalam pagar timur, di samping pohon; papan (tinggi 1,9 m) menghadap jalan di atas pagar (1,55 m)
+    build_school_signboard((15.2, 26.2), col, mats)
 
     # Trees around perimeter (clear of all roofs and gates)
     tree_spots = [
@@ -1661,9 +2016,14 @@ def build_site_and_fence(col, mats):
         (-15.5, -22.0, 1.10),
         (-15.5, -36.0, 1.05),
         (-8.5, -36.5, 0.95),
+        # Pohon di lereng dan dasar jurang
+        (-24.0, -28.0, 1.25),
+        (-6.0, -50.0, 1.15),
+        (-28.0, -6.0, 1.20),
+        (-26.0, -45.0, 1.05),
     ]
     for i, (tx, ty, ts) in enumerate(tree_spots):
-        build_tree(f"PRP_Tree_{i+1}", (tx, ty), ts, col, mats)
+        build_tree(f"PRP_Tree_{i+1}", (tx, ty), ts, col, mats, base_z=-jurang_depth(tx, ty))
 
 
 # ------------------------------------------------------------------------------
@@ -1860,11 +2220,21 @@ def main():
         export_extras=True,
         export_image_format='JPEG',
         export_jpeg_quality=85,
+        # Draco memperkecil geometri berkali lipat; Three.js membukanya dengan DRACOLoader (/draco/)
+        export_draco_mesh_compression_enable=USE_DRACO,
+        export_draco_mesh_compression_level=6,
+        export_draco_position_quantization=14,
+        export_draco_normal_quantization=10,
+        export_draco_texcoord_quantization=12,
     )
     print(f"EXPORTED GLB: {glb_path}")
 
-    # Quick low-res EEVEE preview for visual verification (does not affect saved Cycles settings)
     scene = bpy.context.scene
+    if SKIP_PREVIEW:
+        return
+    render_minimap(scene)
+
+    # Quick low-res EEVEE preview for visual verification (does not affect saved Cycles settings)
     scene.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in [e.identifier for e in scene.render.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE'
     scene.render.resolution_x = 960
     scene.render.resolution_y = 540
@@ -1921,6 +2291,33 @@ def main():
     print(f"SAVED PREVIEW: {PREVIEW_PNG}")
 
 
+def render_minimap(scene):
+    """Render tampak atas ortografis halaman sekolah untuk peta mini di web (JPEG kecil)."""
+    cam_data = bpy.data.cameras.new("CAM_Minimap")
+    cam_data.type = 'ORTHO'
+    cam_data.ortho_scale = max(MINIMAP_SIZE)
+    cam_data.clip_end = 200.0
+    cam = bpy.data.objects.new("CAM_Minimap", cam_data)
+    cam.location = (MINIMAP_CENTER[0], MINIMAP_CENTER[1], 60.0)
+    cam.rotation_euler = (0.0, 0.0, 0.0)  # melihat ke bawah, utara di atas
+    scene.collection.objects.link(cam)
+
+    render = scene.render
+    prev = (render.engine, render.resolution_x, render.resolution_y, render.image_settings.file_format, render.filepath)
+    render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in [e.identifier for e in render.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE'
+    render.resolution_x = int(600 * MINIMAP_SIZE[0] / MINIMAP_SIZE[1])
+    render.resolution_y = 600
+    render.image_settings.file_format = 'JPEG'
+    render.image_settings.quality = 82
+    render.filepath = os.path.normpath(OUTPUT_MINIMAP)
+    scene.camera = cam
+    bpy.ops.render.render(write_still=True)
+    print(f"SAVED MINIMAP: {render.filepath}")
+
+    render.engine, render.resolution_x, render.resolution_y, render.image_settings.file_format, render.filepath = prev
+    bpy.data.objects.remove(cam)
+
+
 def look_at(cam, loc, target):
     cam.location = loc
     cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
@@ -1971,6 +2368,8 @@ def render_detail_previews(scene, cam):
     shot("preview_fix_teras_b2.png", (7.0, -8.0, 2.0), (8.0, 8.0, 3.8), lens=24.0)
     shot("preview_fix_portiko.png", (21.0, -26.0, 2.0), (12.0, -32.0, 3.5), lens=24.0)
     shot("preview_fix_tembok_barat.png", (-30.0, -20.0, 9.0), (-19.0, 0.0, 0.5), lens=24.0)
+    shot("preview_jurang.png", (-26.0, -52.0, 16.0), (-4.0, -24.0, -2.0), lens=22.0)
+    shot("preview_jurang_dalam.png", (-2.0, -14.0, 1.7), (-8.0, -22.0, 0.6), lens=22.0)
     shot("preview_plang.png", (27.0, 20.0, 2.0), (16.0, 24.8, 2.2), lens=28.0)
     shot("preview_depan_b2.png", (-2.0, 1.5, 3.0), (12.0, 1.5, 2.0), lens=20.0)
     shot("preview_belakang_b2.png", (34.0, 1.5, 4.0), (14.0, 1.5, 2.0), lens=24.0)
@@ -1983,6 +2382,17 @@ def render_detail_previews(scene, cam):
     shot("preview_kelas_atas.png", (-1.0, 7.5, 19.0), (-1.0, 21.5, 0.5), lens=22.0)
     shot("preview_kelas_atas_b2.png", (-4.0, 1.5, 21.0), (12.2, 1.5, 0.5), lens=20.0)
     shot("preview_ruang_guru_atas.png", (6.25, 14.0, 10.5), (6.25, 21.9, 0.5), lens=24.0)
+    for obj in bpy.data.objects:
+        if obj.name.startswith(("Bangunan5_UKS_Perpus_Roof", "Bangunan5_UKS_Perpus_PorticoRoof", "Bangunan5_UKS_Perpus_PorticoCanopy",
+                                "Bangunan4_Labkom_Roof", "Bangunan4_Labkom_Ceiling")):
+            obj.hide_render = True
+    shot("preview_perpus_uks_atas.png", (1.0, -32.2, 14.0), (10.2, -32.2, 0.5), lens=24.0)
+    shot("preview_wc_dalam.png", (10.9, -17.4, 1.6), (13.0, -15.9, 1.0), lens=20.0)
+    for obj in bpy.data.objects:
+        if obj.name.startswith(("Bangunan3_Toilet_Gudang_Roof", "Bangunan3_Toilet_Gudang_Ceiling")):
+            obj.hide_render = True
+    shot("preview_wc_atas.png", (7.5, -15.2, 9.0), (13.95, -15.2, 0.5), lens=24.0)
+    shot("preview_labkom_atas.png", (-12.5, 0.5, 13.0), (-12.5, 9.5, 0.5), lens=24.0)
 
 
 if __name__ == "__main__":
