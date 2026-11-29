@@ -178,8 +178,14 @@ const navItems = computed<NavigationMenuItem[]>(() => [
   {
     label: 'Media',
     icon: 'i-lucide-film',
-    active: route.path.startsWith('/media'),
+    active: route.path.startsWith('/media') || route.path.startsWith('/kunjungan'),
     children: [
+      {
+        label: 'Kunjungan Virtual 3D',
+        description: 'Jelajahi lingkungan sekolah dalam tampilan 3D',
+        icon: 'i-lucide-box',
+        to: '/kunjungan'
+      },
       {
         label: 'Buku',
         description: 'Katalog pojok baca dan buku literasi digital',

@@ -31,6 +31,9 @@ defineOgImage('Sekolah', {
 
 <template>
   <div>
+    <!-- CTA Kunjungan Virtual 3D -->
+    <HomeKunjunganCta />
+
     <!-- Hero Section -->
     <HomeHero :data="page?.hero" />
 
