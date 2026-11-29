@@ -13,10 +13,12 @@ Sudah selesai:
   Ruang Guru (meja administrasi, operator, lemari, arsip), Ruang Kepala Sekolah.
 - Pintu ruangan Bangunan 1 di ujung timur, Bangunan 2 di ujung selatan; dinding belakang hanya jendela kecil atas.
 - Atap menempel ke dinding (tanpa celah), tiang teras/portiko tersambung ke atap, tembok putih sisi barat,
-  sudut tenggara tersambung, plang "SD NEGERI TEJA II" di luar pagar timur.
+  sudut tenggara tersambung, plang "SD NEGERI TEJA II" di dalam pagar samping pohon.
 
 Selesai tahap berikutnya: isi Perpustakaan dan UKS, Labkom sebagai kelas biasa (tanpa komputer), cahaya dalam ruangan,
 mode ringan untuk HP, kompresi Draco (1,9 MB), peta mini, suara langkah, kartu info ruangan, dan titik info Lapangan.
+Lalu tembok batas barat daya mengikuti garis halaman dengan jurang di luarnya, jalan aspal 3,5 m di sisi timur,
+perabot toilet (kloset jongkok, ember, wastafel WC guru), dan tombol layar penuh.
 
 Ide lanjutan (belum dikerjakan): titik info tambahan (gerbang, plang sekolah), musik latar, klik peta mini untuk berpindah tempat.
 
@@ -28,16 +30,13 @@ Rinciannya ada di [2026-11-29-rencana-migrasi-pdf-r2.md](./2026-11-29-rencana-mi
 Yang perlu dilakukan tinggal membuat bucket R2, menyambungkan domain `pdf.sdnteja2.sch.id`, lalu menjalankan
 `scripts/migrasi-pdf-r2.mjs`.
 
-## 3. CI GitHub selalu gagal
+## 3. CI GitHub (sudah dibereskan)
 
-Workflow `.github/workflows/ci.yml` masih memakai pnpm, padahal proyek ini memakai bun (`packageManager: bun@1.3.14`).
-Akibatnya CI gagal di langkah pertama, dan ini sudah terjadi sejak September 2026.
-Deploy tidak terpengaruh, karena Cloudflare Workers Builds dan Vercel tetap berhasil.
+Dulu workflow `.github/workflows/ci.yml` memakai pnpm, padahal proyek ini memakai bun, sehingga CI selalu gagal sejak
+September 2026. Sekarang:
 
-Rencana perbaikan:
-
-1. Ganti `pnpm/action-setup` dan `cache: pnpm` dengan `oven-sh/setup-bun`, lalu jalankan `bun install --frozen-lockfile`.
-2. Bereskan 5 error lint lama (`app/pages/data/guru.vue`, `scripts/generate-search-index.mjs`, semuanya bisa
-   `--fix`), dan keluarkan folder konfigurasi alat pengembang (berawalan titik) dari lint; 82 error lain berasal dari sana, lalu jalankan
-   `bun run lint` di CI.
-3. Langkah `bun run typecheck` ditambahkan setelah 71 error typecheck lama dibereskan.
+1. CI memakai `oven-sh/setup-bun` dengan versi dari `packageManager`, lalu `bun install --frozen-lockfile`.
+2. Lint bersih: folder berawalan titik (konfigurasi alat pengembang) dikeluarkan dari lint, 5 error lama diperbaiki.
+3. Typecheck bersih: 64 error di `server/api/search.get.ts` hilang setelah `queryCollection` diimpor dari
+   `@nuxt/content/nitro` (tipe rute Nitro ikut memeriksa file server dengan konteks app), sisanya diperbaiki di
+   halaman guru, buku, panduan, dan komponen pencarian.
