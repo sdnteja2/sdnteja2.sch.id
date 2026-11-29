@@ -24,11 +24,11 @@ Ide lanjutan (belum dikerjakan): titik info tambahan (gerbang, plang sekolah), m
 
 Catatan: naikkan `v` di `KUNJUNGAN_MODEL_URL` (`app/utils/kunjungan.ts`) setiap kali GLB dibuat ulang.
 
-## 2. PDF buku dipindah ke Cloudflare R2
+## 2. PDF buku dipindah ke Cloudflare R2 (sudah diterapkan)
 
-Rinciannya ada di [2026-11-29-rencana-migrasi-pdf-r2.md](./2026-11-29-rencana-migrasi-pdf-r2.md). Kodenya sudah siap.
-Yang perlu dilakukan tinggal membuat bucket R2, menyambungkan domain `pdf.sdnteja2.sch.id`, lalu menjalankan
-`scripts/migrasi-pdf-r2.mjs`.
+162 dari 174 buku sekarang dibaca dari `pdf.sdnteja2.sch.id` (R2). 12 buku masih menunggu PDF pengganti karena
+berkas Google Drive-nya sudah hilang. Daftar dan caranya ada di
+[2026-11-29-rencana-migrasi-pdf-r2.md](./2026-11-29-rencana-migrasi-pdf-r2.md).
 
 ## 3. CI GitHub (sudah dibereskan)
 

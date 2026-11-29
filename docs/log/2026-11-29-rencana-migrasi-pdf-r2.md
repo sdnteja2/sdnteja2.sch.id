@@ -1,6 +1,27 @@
 # Rencana: pindahkan PDF buku dari Google Drive ke Cloudflare R2
 
-Status: **belum diterapkan**. Kode pendukung sudah ada, tinggal menyiapkan bucket R2 dan menjalankan script.
+Status: **sudah diterapkan** (29 November 2026). Bucket `sdnteja2-buku` di akun Cloudflare sekolah, domain
+`pdf.sdnteja2.sch.id`, CORS dari `scripts/r2-cors.json`. 162 dari 174 buku sudah punya `pdfUrl`.
+
+12 buku gagal karena berkas Google Drive-nya sudah tidak ada (status 404, halaman Drive juga 404). Buku-buku ini
+juga tidak bisa dibuka di website sebelum migrasi. Perlu PDF pengganti, lalu isi `driveId` baru atau unggah langsung
+ke R2 dan tambahkan `pdfUrl`:
+
+- `kelas2-buku-panduan-guru-matematika-untuk-sd-mi-kelas-ii-buku-guru`
+- `kelas2-buku-panduan-guru-pendidikan-agama-kristen-dan-budi-pekerti-untuk-sd-kelas-ii-buku-guru`
+- `kelas2-matematika-untuk-sd-mi-kelas-ii-buku-siswa`
+- `kelas2-pendidikan-agama-katolik-dan-budi-pekerti-untuk-sd-kelas-ii-buku-siswa`
+- `kelas2-pendidikan-agama-kristen-dan-budi-pekerti-untuk-sd-kelas-ii-buku-siswa`
+- `kelas3-buku-panduan-guru-pendidikan-agama-hindu-dan-budi-pekerti-untuk-sd-kelas-iii-buku-guru`
+- `kelas3-pendidikan-agama-buddha-dan-budi-pekerti-untuk-sd-kelas-iii-buku-siswa`
+- `kelas5-buku-panduan-guru-pendidikan-agama-katolik-dan-budi-pekerti-untuk-sd-kelas-v-buku-guru`
+- `kelas5-buku-panduan-guru-pendidikan-kepercayaan-terhadap-tuhan-yang-maha-esa-dan-budi-pekerti-untuk-sd-kelas-v-buku-guru`
+- `kelas5-pendidikan-agama-islam-dan-budi-pekerti-untuk-sd-kelas-v-buku-siswa`
+- `kelas6-buku-panduan-guru-pendidikan-agama-khonghucu-dan-budi-pekerti-untuk-sd-kelas-vi-buku-guru`
+- `kelas6-buku-panduan-guru-seni-tari-untuk-sd-mi-kelas-vi-buku-guru`
+
+Token unggah disimpan lokal di `.env.r2` (diabaikan git). Muat dulu sebelum menjalankan script:
+`set -a && . ./.env.r2 && set +a`.
 
 ## Masalah
 
