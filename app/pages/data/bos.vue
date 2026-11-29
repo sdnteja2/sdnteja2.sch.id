@@ -39,16 +39,16 @@ const defaultBosData: BosData = {
   title: 'Transparansi Anggaran Dana BOS',
   description:
     'Laporan rencana dan realisasi Bantuan Operasional Satuan Pendidikan (BOSP) Reguler SD Negeri Teja II untuk keterbukaan informasi dan akuntabilitas pendidikan.',
-  fiscal_year: 'Tahun Ajaran 2025/2026',
+  fiscal_year: 'Tahun Anggaran 2025',
   student_count: 109,
-  unit_cost: 940000,
-  total_budget: 102460000,
+  unit_cost: 920000,
+  total_budget: 100280000,
   phases: [
     {
       phase: 'Penyaluran Tahap I',
       period: 'Januari - Juni 2025',
       percentage: '50%',
-      amount: 51230000,
+      amount: 50140000,
       status: 'Terealisasi',
       date: '24 Maret 2025'
     },
@@ -56,7 +56,7 @@ const defaultBosData: BosData = {
       phase: 'Penyaluran Tahap II',
       period: 'Juli - Desember 2025',
       percentage: '50%',
-      amount: 51230000,
+      amount: 50140000,
       status: 'Berjalan',
       date: '18 Agustus 2025'
     }
@@ -65,7 +65,7 @@ const defaultBosData: BosData = {
     {
       component: 'Kegiatan Pembelajaran & Ekstrakurikuler',
       category: 'Kurikulum & Kesiswaan',
-      amount: 22500000,
+      amount: 22030000,
       percentage: 22.0,
       description: 'Pengadaan bahan pembelajaran Kurikulum Merdeka, perlengkapan belajar tematik, kegiatan pramuka, seni tari, dan olahraga.',
       icon: 'i-lucide-book-open'
@@ -73,7 +73,7 @@ const defaultBosData: BosData = {
     {
       component: 'Pemeliharaan Sarana & Prasarana',
       category: 'Sarpras & Lingkungan',
-      amount: 18200000,
+      amount: 17810000,
       percentage: 17.8,
       description: 'Pengecatan ruang kelas, perbaikan sanitasi/toilet, perbaikan pintu jendela, dan perawatan berkala gedung sekolah.',
       icon: 'i-lucide-wrench'
@@ -81,7 +81,7 @@ const defaultBosData: BosData = {
     {
       component: 'Pengembangan Perpustakaan & Literasi',
       category: 'Literasi Sekolah',
-      amount: 15400000,
+      amount: 15070000,
       percentage: 15.0,
       description: 'Pengadaan buku teks utama kurikulum merdeka, buku pengayaan pojok baca, dan pemeliharaan koleksi perpustakaan.',
       icon: 'i-lucide-library'
@@ -89,7 +89,7 @@ const defaultBosData: BosData = {
     {
       component: 'Administrasi Kegiatan Persekolahan',
       category: 'Operasional Satuan Pendidikan',
-      amount: 14360000,
+      amount: 14050000,
       percentage: 14.0,
       description: 'Kebutuhan ATK kantor & guru, langganan daya dan jasa (listrik, internet sekolah), dan surat-menyurat resmi.',
       icon: 'i-lucide-clipboard-list'
@@ -97,7 +97,7 @@ const defaultBosData: BosData = {
     {
       component: 'Asesmen & Evaluasi Pembelajaran',
       category: 'Asesmen Akademik',
-      amount: 12500000,
+      amount: 12230000,
       percentage: 12.2,
       description: 'Penyelenggaraan Asesmen Sumatif (PTS, PAS), Asesmen Nasional Berbasis Komputer (ANBK), dan pelaporan hasil belajar.',
       icon: 'i-lucide-file-check'
@@ -105,7 +105,7 @@ const defaultBosData: BosData = {
     {
       component: 'Penyediaan Alat Multi Media & IT',
       category: 'Digitalisasi Pembelajaran',
-      amount: 8500000,
+      amount: 8320000,
       percentage: 8.3,
       description: 'Pemeliharaan proyektor, pemeliharaan lab komputer, router internet kelas, dan sarana multimedia pendukung guru.',
       icon: 'i-lucide-monitor'
@@ -113,7 +113,7 @@ const defaultBosData: BosData = {
     {
       component: 'Honorarium Pendidik & Staf Non-ASN',
       category: 'Tenaga Kependidikan',
-      amount: 6000000,
+      amount: 5870000,
       percentage: 5.9,
       description: 'Pembayaran honorarium guru honorer yang terdata resmi di Dapodik sesuai juknis kementerian.',
       icon: 'i-lucide-user-check'
@@ -121,7 +121,7 @@ const defaultBosData: BosData = {
     {
       component: 'Pelaksanaan Penerimaan Peserta Didik Baru (PPDB)',
       category: 'Kesiswaan Baru',
-      amount: 3000000,
+      amount: 2940000,
       percentage: 2.9,
       description: 'Sosialisasi PPDB, formulir pendaftaran, verifikasi berkas zonasi, dan Masa Pengenalan Lingkungan Sekolah (MPLS).',
       icon: 'i-lucide-user-plus'
@@ -129,8 +129,8 @@ const defaultBosData: BosData = {
     {
       component: 'Pengembangan Keprofesian Berkelanjutan (PKB)',
       category: 'Kompetensi Guru',
-      amount: 2000000,
-      percentage: 1.9,
+      amount: 1960000,
+      percentage: 2.0,
       description: 'Partisipasi guru dalam Kelompok Kerja Guru (KKG), seminar peningkatan kompetensi, dan pelatihan metode ajar.',
       icon: 'i-lucide-graduation-cap'
     }
@@ -305,7 +305,7 @@ defineOgImage('Sekolah', {
               {{ bos.student_count }} Siswa
             </p>
             <p class="text-xs text-muted">
-              Data sinkronisasi Dapodik aktif
+              Lolos validasi Dapodik (data residu tidak dihitung)
             </p>
           </div>
         </UCard>
