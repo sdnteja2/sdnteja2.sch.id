@@ -15,16 +15,10 @@ Sudah selesai:
 - Atap menempel ke dinding (tanpa celah), tiang teras/portiko tersambung ke atap, tembok putih sisi barat,
   sudut tenggara tersambung, plang "SD NEGERI TEJA II" di luar pagar timur.
 
-Belum dikerjakan:
+Selesai tahap berikutnya: isi Perpustakaan dan UKS, Labkom sebagai kelas biasa (tanpa komputer), cahaya dalam ruangan,
+mode ringan untuk HP, kompresi Draco (1,9 MB), peta mini, suara langkah, kartu info ruangan, dan titik info Lapangan.
 
-| Pekerjaan | Isi |
-|---|---|
-| Isi Perpustakaan & UKS | Rak buku, meja baca, kursi (Perpustakaan); tempat tidur, lemari obat, meja (UKS). |
-| Isi Labkom | Meja komputer bila Kelas I sekaligus dipakai sebagai lab. Saat ini diisi meja kelas biasa. |
-| Pencahayaan dalam ruangan | Ruangan agak gelap karena tertutup atap; tambah cahaya saat pengunjung berada di dalam. |
-| Kualitas di HP murah | Mode kualitas rendah: tanpa bayangan dan resolusi lebih kecil. |
-| Kompres GLB | Model 3,7 MB. Bisa dikecilkan dengan meshopt/Draco dan tekstur WebP. |
-| Tambahan (opsional) | Peta mini, suara langkah, titik info di lokasi tertentu. |
+Ide lanjutan (belum dikerjakan): titik info tambahan (gerbang, plang sekolah), musik latar, klik peta mini untuk berpindah tempat.
 
 Catatan: naikkan `v` di `KUNJUNGAN_MODEL_URL` (`app/utils/kunjungan.ts`) setiap kali GLB dibuat ulang.
 

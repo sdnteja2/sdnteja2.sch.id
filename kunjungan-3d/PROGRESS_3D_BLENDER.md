@@ -47,6 +47,9 @@
 6. **Pagar & Gerbang**:
    - **Sisi Barat**: tembok putih polos setinggi 1,8 m dari tembok selatan sampai pagar utara.
    - **Sudut tenggara**: tembok bercelah sepanjang UKS/Perpus kini tersambung rapat ke tembok selatan.
+   - **Sisi barat daya (jurang)**: tembok putih mengikuti garis batas `JURANG_LINE` dari tembok selatan (X = 0) ke tembok barat (Y = -4,2). Halaman paving dipotong mengikuti garis itu; di luar garis tanah menurun hingga 12 m (`jurang_depth`), lerengnya berwarna tanah dan ada pohon di lereng/dasar jurang. Penghalang mode jalan dicatat per potongan 0,5 m.
+   - **Jalan timur**: jalan aspal selebar 3,5 m (muat 1 mobil + 1 motor), tepinya 0,5 m dari dinding bangunan.
+   - **Plang sekolah**: di dalam pagar timur, di samping pohon dekat gerbang kecil; papan setinggi 1,9 m terbaca dari jalan.
    - **Sisi Timur**: tidak ada pagar di belakang Bangunan 2 & 3 (dinding bangunan langsung batas jalan); terdapat **Gerbang Mobil** (besi geser hitam antara WC & UKS) dan **Gerbang Kecil Biru** (jeruji beton biru + pintu besi hitam antara Bangunan 1 & Bangunan 2) yang menerus menjadi pagar tiang biru + kisi-kisi besi bergaris mengelilingi sisi utara Bangunan 1.
 
 ### Pintu Berengsel & Perabot Ruangan
@@ -56,6 +59,14 @@
 - **Isi kelas** (Kelas I–VI): meja ganda 120×50 cm + bangku sesuai jumlah siswa per rombel, papan tulis di dinding sisi pintu, meja & kursi guru, 2 lemari dua pintu di dinding seberang.
 - **Ruang Guru**: 7 meja administrasi guru (map, kertas, wadah pulpen) + 1 meja operator (komputer & printer), 4 lemari kayu, 2 lemari arsip besi, papan informasi, dan dispenser air.
 - **Ruang Kepala Sekolah**: meja kerja, 2 kursi tamu, lemari.
+- **Perpustakaan**: 7 rak buku berisi buku warna-warni, 4 meja baca dengan 16 kursi, meja pustakawan dengan komputer.
+- **UKS**: 2 tempat tidur, lemari obat berpintu kaca, meja dengan kotak P3K, timbangan badan.
+- **Kelas I / Labkom**: diisi sebagai kelas biasa (tanpa komputer).
+- **Toilet**: Toilet Siswa 2 bilik bersekat, Toilet Guru 2 bilik di balik dinding dalam (posisinya diperbaiki; dulu terpasang di tengah gedung). Tiap bilik berisi kloset jongkok dan ember dengan gayung; wastafel dengan cermin di ruang depan Toilet Guru.
+- **Zona ruangan** (`ROOM_*`, Empty kubus dengan custom property `room`): web memakai zona ini untuk menentukan ruangan tempat pengunjung berada.
+- **Kompresi**: GLB diekspor dengan Draco (3,8 MB → 1,9 MB); dekoder disalin ke `public/draco/`.
+- **Peta mini**: `render_minimap` menyimpan tampak atas ortografis ke `public/models/minimap.jpg` (area 38 × 76 m, harus sama dengan `KUNJUNGAN_MINIMAP` di `app/utils/kunjungan.ts`).
+- **Opsi build**: `KUNJUNGAN_SKIP_PREVIEW=1` (lewati pratinjau & peta mini), `KUNJUNGAN_DRACO=0` (tanpa Draco), `KUNJUNGAN_GLB_OUT=path`.
 - Perabot digabung menjadi satu mesh per material per gedung (`BoxBatch`) agar ringan di web.
 - Pratinjau: `preview_paving.png`, `preview_pintu_terbuka.png`, `preview_kelas_dalam.png`, `preview_kelas_atas.png`, `preview_kelas_atas_b2.png`, `preview_ruang_guru_dalam.png`, `preview_ruang_guru_atas.png`, `preview_depan_b1.png`, `preview_depan_b2.png`, `preview_belakang_b1.png`, `preview_belakang_b2.png` (pintu dibuka & atap disembunyikan hanya saat render pratinjau).
 
@@ -67,6 +78,11 @@
   - Penghalang dari AABB tiap mesh (dinding, kaca, tiang, pagar) + `userData.colliders` perabot dari Blender; lantai/anak tangga ≤ 0,43 m bisa dinaiki; mata 1,55 m di atas lantai.
   - Pintu (`DOOR_*`) membuka otomatis bila jarak < 2,4 m dan menutup bila > 3,2 m; nama ruangan pintu terdekat tampil di atas layar.
   - Titik awal: Lapangan, Kelas V, Ruang Guru, Kelas II, Kelas I / Labkom, UKS, Perpustakaan (`kunjunganWalkPoints` di `app/utils/kunjungan.ts`).
+  - Cahaya tambahan otomatis saat berada di bawah atap/plafon (ruangan tidak lagi gelap).
+  - Peta mini dengan panah posisi & arah pandang, kartu info ruangan (jumlah siswa & wali kelas diambil dari konten Data Siswa), titik info Lapangan Upacara.
+  - Suara langkah kaki (Web Audio, tanpa file), bunyi berbeda di lantai granit dan paving; bisa dimatikan.
+- **Layar penuh**: tombol di kanan atas (Fullscreen API; di iPhone penampil dibuat menutupi layar dengan CSS).
+- **Kualitas**: tombol Kualitas Tinggi / Mode Ringan (tanpa bayangan, resolusi 1x). Otomatis ringan bila CPU ≤ 4 inti atau RAM ≤ 4 GB; pilihan disimpan di browser.
 
 ---
 
