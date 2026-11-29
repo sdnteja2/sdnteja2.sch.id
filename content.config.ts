@@ -347,7 +347,10 @@ export const collections = {
       link: z.string().optional(),
       tipe: z.string().optional(),
       image: z.string().optional(),
-      driveId: z.string().optional()
+      driveId: z.string().optional(),
+      // URL PDF langsung di server statis yang mendukung HTTP Range (mis. Cloudflare R2).
+      // Bila diisi, penampil membaca PDF langsung tanpa lewat Google Drive sehingga jauh lebih ringan.
+      pdfUrl: z.string().url().optional()
     })
   })
 }

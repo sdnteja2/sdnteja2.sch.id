@@ -8,7 +8,7 @@ useSeoMeta({
     'Koleksi lengkap buku teks Kurikulum Merdeka (Buku Siswa dan Buku Guru) Kelas 1 hingga Kelas 6 SD Negeri Teja II.'
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Buku',
   title: 'Pojok Baca & Buku Digital',
   description: 'Koleksi lengkap buku teks Kurikulum Merdeka Kelas 1 hingga Kelas 6 SD Negeri Teja II.'
@@ -29,7 +29,10 @@ const { data: rawBooks } = await useAsyncData(
   'buku-list',
   async () => {
     try {
-      return await queryCollection('buku').all()
+      // Ambil kolom yang dipakai katalog saja agar payload halaman tetap kecil
+      return await queryCollection('buku')
+        .select('title', 'path', 'kelas', 'pelajaran', 'tipe', 'image')
+        .all()
     } catch (err) {
       console.error('Gagal mengambil data buku:', err)
       return []
@@ -311,7 +314,7 @@ const onPageChange = (page: number) => {
               :src="book.image"
               :alt="book.title"
               format="webp"
-              :placeholder="[16, 22, 20, 0]"
+              :placeholder="[16, 22, 20, 0.3]"
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 [image-rendering:pixelated]"
               loading="lazy"
             />

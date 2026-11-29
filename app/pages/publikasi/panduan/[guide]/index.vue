@@ -52,7 +52,7 @@ useSeoMeta({
   ogDescription: guideInfo.value.description
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Panduan',
   title: guideInfo.value.title,
   description: guideInfo.value.description

@@ -189,7 +189,7 @@ useSeoMeta({
     'Laporan transparansi alokasi, penerimaan, dan penggunaan dana Bantuan Operasional Satuan Pendidikan (BOSP) SD Negeri Teja II.'
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Anggaran BOS',
   title: 'Transparansi Anggaran Dana BOS',
   description: 'Laporan alokasi, pencairan tahap, dan belanja BOSP reguler SD Negeri Teja II Rajagaluh Majalengka.'

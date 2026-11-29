@@ -119,7 +119,7 @@ const defaultHighlights: HighlightItem[] = [
               :src="props.data?.image?.src || '/cover/sekolah.webp'"
               :alt="props.data?.image?.alt || 'Gedung SDN Teja II'"
               format="webp"
-              :placeholder="[24, 15, 20, 0]"
+              :placeholder="[24, 15, 20, 0.3]"
               class="size-full object-cover transition-transform duration-500 hover:scale-105 [image-rendering:pixelated]"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
@@ -157,7 +157,7 @@ const defaultHighlights: HighlightItem[] = [
                 :src="props.data?.mascot?.src || '/maskot/bacabuku.webp'"
                 :alt="props.data?.mascot?.alt || 'Maskot SDN Teja II'"
                 format="webp"
-                :placeholder="[16, 16, 20, 0]"
+                :placeholder="[16, 16, 20, 0.3]"
                 class="size-16 sm:size-20 object-contain drop-shadow-sm [image-rendering:pixelated]"
               />
             </div>

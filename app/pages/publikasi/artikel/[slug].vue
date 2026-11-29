@@ -38,7 +38,7 @@ useSeoMeta({
   ogDescription: page.value?.description
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Artikel',
   title: page.value?.title,
   description: page.value?.description
@@ -196,7 +196,7 @@ watch(
               :src="page.image"
               :alt="page.title"
               format="webp"
-              :placeholder="[30, 16, 25, 0]"
+              :placeholder="[30, 16, 25, 0.3]"
               class="w-full h-full object-cover [image-rendering:pixelated]"
             />
           </div>

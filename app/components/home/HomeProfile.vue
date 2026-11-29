@@ -86,7 +86,7 @@ const defaultTujuan = [
                   :src="props.data?.principal?.avatar || '/cover/guru.webp'"
                   :alt="props.data?.principal?.name || 'Kepala Sekolah SDN Teja II'"
                   format="webp"
-                  :placeholder="[16, 16, 20, 0]"
+                  :placeholder="[16, 16, 20, 0.3]"
                   class="size-full object-cover [image-rendering:pixelated]"
                 />
               </div>

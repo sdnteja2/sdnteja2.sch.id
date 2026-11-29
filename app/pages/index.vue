@@ -22,7 +22,7 @@ useSeoMeta({
     || 'Website resmi SD Negeri Teja II, Kecamatan Rajagaluh, Kabupaten Majalengka. Sekolah ramah anak yang menumbuhkan karakter dan potensi siswa.'
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Beranda',
   title: page.value?.title || 'SD Negeri Teja II',
   description: page.value?.description || 'Sekolah ramah anak berkarakter, cerdas, dan berakhlak mulia di Rajagaluh, Majalengka.'

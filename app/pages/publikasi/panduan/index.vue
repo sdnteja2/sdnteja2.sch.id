@@ -8,7 +8,7 @@ useSeoMeta({
     'Pusat referensi dan panduan mata pelajaran, pembelajaran mendalam, serta panduan kurikulum resmi bagi pendidik SD Negeri Teja II.'
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Panduan',
   title: 'Panduan Pembelajaran & Kurikulum',
   description:
