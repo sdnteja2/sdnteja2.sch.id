@@ -27,7 +27,7 @@ useSeoMeta({
   ogDescription: page.value?.description
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Kegiatan',
   title: page.value?.title,
   description: page.value?.description
@@ -191,7 +191,7 @@ const formatDate = (val: string | Date | undefined) => {
           :src="page.cover"
           :alt="page.title"
           format="webp"
-          :placeholder="[30, 16, 25, 0]"
+          :placeholder="[30, 16, 25, 0.3]"
           class="w-full h-auto max-h-[460px] object-cover group-hover:scale-102 transition-transform duration-300 [image-rendering:pixelated]"
         />
         <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center pointer-events-none">
@@ -264,7 +264,7 @@ const formatDate = (val: string | Date | undefined) => {
               :src="img.src"
               :alt="img.alt || page?.title"
               format="webp"
-              :placeholder="[20, 14, 20, 0]"
+              :placeholder="[20, 14, 20, 0.3]"
               loading="lazy"
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 [image-rendering:pixelated]"
             />

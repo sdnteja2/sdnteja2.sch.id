@@ -143,7 +143,7 @@ useSeoMeta({
     'Profil pendidik profesional dan staf tenaga kependidikan yang berdedikasi membimbing dan mendampingi siswa SD Negeri Teja II.'
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Data Guru',
   title: 'Guru & Tenaga Kependidikan',
   description: 'Profil pendidik profesional dan staf tenaga kependidikan yang berdedikasi membimbing dan mendampingi siswa SD Negeri Teja II.'

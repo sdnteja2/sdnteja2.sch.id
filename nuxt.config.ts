@@ -85,6 +85,7 @@ export default defineNuxtConfig({
     '/**': { prerender: true },
     '/verifikasi/**': { prerender: false },
     '/surat/**': { prerender: false },
+    '/pdf-proxy/**': { prerender: false, robots: false },
     '/media/buku/**': { ogImage: false },
     '/media/video': { ogImage: false },
     '/publikasi/kegiatan/**': { ogImage: false },
@@ -93,12 +94,6 @@ export default defineNuxtConfig({
     '/kegiatan/**': { redirect: { to: '/publikasi/kegiatan/**', statusCode: 301 } },
     '/buku/**': { redirect: { to: '/media/buku/**', statusCode: 301 } },
     '/_og/**': {
-      headers: {
-        'Cache-Control': 'public, max-age=0, s-maxage=43200, must-revalidate',
-        'CDN-Cache-Control': 'max-age=43200'
-      }
-    },
-    '/__og-image__/**': {
       headers: {
         'Cache-Control': 'public, max-age=0, s-maxage=43200, must-revalidate',
         'CDN-Cache-Control': 'max-age=43200'
@@ -176,6 +171,11 @@ export default defineNuxtConfig({
     }
   },
 
+  pdfKit: {
+    // Diganti proxy dengan dukungan HTTP Range di server/routes/pdf-proxy/gdrive/[file].get.ts
+    gdriveProxy: false
+  },
+
   robots: {
     groups: [
       {
@@ -196,7 +196,8 @@ export default defineNuxtConfig({
   },
 
   sitemap: {
-    zeroRuntime: true
+    zeroRuntime: true,
+    xsl: true
   },
 
   socialShare: {

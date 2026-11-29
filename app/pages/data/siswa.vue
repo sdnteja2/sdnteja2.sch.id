@@ -110,7 +110,7 @@ useSeoMeta({
     || 'Statistik peserta didik, rekapitulasi rombongan belajar, program pembiasaan karakter, dan kegiatan ekstrakurikuler SD Negeri Teja II.'
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Data Siswa',
   title: page.value?.title || 'Data Siswa & Kesiswaan',
   description: page.value?.description || 'Statistik peserta didik, rekapitulasi rombongan belajar, program pembiasaan karakter, dan kegiatan ekstrakurikuler SD Negeri Teja II.'

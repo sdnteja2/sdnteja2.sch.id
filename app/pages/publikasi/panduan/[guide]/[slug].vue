@@ -37,7 +37,7 @@ useSeoMeta({
   ogDescription: page.value?.description
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Panduan',
   title: page.value?.title,
   description: page.value?.description

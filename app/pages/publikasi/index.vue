@@ -8,7 +8,7 @@ useSeoMeta({
     'Portal warta sekolah, artikel edukasi guru, dan dokumentasi ragam kegiatan pembelajaran SD Negeri Teja II.'
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Publikasi',
   title: 'Pusat Publikasi & Informasi',
   description: 'Portal warta sekolah, artikel edukasi guru, dan dokumentasi ragam kegiatan pembelajaran SD Negeri Teja II.'

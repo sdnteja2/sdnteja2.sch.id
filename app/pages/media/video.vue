@@ -9,7 +9,7 @@ useSeoMeta({
   ogImage: '/cover/sekolah.webp'
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Media',
   title: 'Video Pembelajaran',
   description: 'Materi video Kurikulum Merdeka interaktif untuk mendampingi belajar siswa SD Negeri Teja II.'

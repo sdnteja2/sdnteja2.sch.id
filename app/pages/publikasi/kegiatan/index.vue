@@ -12,7 +12,7 @@ useSeoMeta({
     'Rangkaian aktivitas kesiswaan, peringatan hari besar, pembiasaan karakter, dan dokumentasi agenda kegiatan SD Negeri Teja II.'
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Kegiatan',
   title: 'Agenda & Dokumentasi Kegiatan',
   description: 'Rangkaian aktivitas kesiswaan, pembiasaan karakter, dan dokumentasi kegiatan SD Negeri Teja II.'
@@ -135,7 +135,7 @@ const filteredActivities = computed(() => {
                   :src="item.cover"
                   :alt="item.title"
                   format="webp"
-                  :placeholder="[20, 12, 20, 0]"
+                  :placeholder="[20, 12, 20, 0.3]"
                   loading="lazy"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 [image-rendering:pixelated]"
                 />

@@ -24,7 +24,7 @@ useSeoMeta({
   twitterCard: 'summary_large_image'
 })
 
-defineOgImage('OgImage')
+defineOgImage('Sekolah')
 
 const footerColumns: FooterColumn[] = [
   {

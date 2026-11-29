@@ -19,6 +19,7 @@ interface BukuItem {
   tipe?: string
   image?: string
   driveId?: string
+  pdfUrl?: string
 }
 
 const { data: buku } = await useAsyncData(
@@ -73,13 +74,16 @@ function extractDriveId(url: string | undefined): string | null {
   return match ? match[1] : null
 }
 
+// Urutan sumber: pdfUrl (server statis, paling ringan) → Google Drive → link biasa
 const pdfProvider = computed<'gdrive' | 'url'>(() => {
+  if (buku.value?.pdfUrl) return 'url'
   if (buku.value?.driveId) return 'gdrive'
   if (buku.value?.link && extractDriveId(buku.value.link)) return 'gdrive'
   return 'url'
 })
 
 const pdfSrc = computed(() => {
+  if (buku.value?.pdfUrl) return buku.value.pdfUrl
   if (buku.value?.driveId) return buku.value.driveId
   if (buku.value?.link) {
     const dId = extractDriveId(buku.value.link)
@@ -92,7 +96,29 @@ const pdfSrc = computed(() => {
 const externalSourceUrl = computed(() => {
   if (buku.value?.driveId) return `https://drive.google.com/file/d/${buku.value.driveId}/view`
   if (buku.value?.link) return buku.value.link
+  if (buku.value?.pdfUrl) return buku.value.pdfUrl
   return ''
+})
+
+// Worker pdf.js disajikan dari domain sendiri (bukan unpkg.com) dan dipakai ulang antar-buku.
+// pdf.js memakai GlobalWorkerOptions.workerPort bila sudah diisi, jadi viewer baru dipasang setelah siap.
+const pdfWorkerReady = ref(false)
+
+onMounted(async () => {
+  try {
+    const [{ GlobalWorkerOptions }, { default: workerUrl }] = await Promise.all([
+      import('pdfjs-dist'),
+      import('pdfjs-dist/build/pdf.worker.min.mjs?url')
+    ])
+    if (!GlobalWorkerOptions.workerPort) {
+      GlobalWorkerOptions.workerPort = new Worker(workerUrl, { type: 'module' })
+    }
+  } catch (err) {
+    // Tetap jalan dengan worker bawaan viewer
+    console.warn('[buku] Gagal menyiapkan worker pdf.js lokal:', err)
+  } finally {
+    pdfWorkerReady.value = true
+  }
 })
 
 const breadcrumbItems = computed(() => [
@@ -109,7 +135,7 @@ useSeoMeta({
   ogDescription: `Baca online ${buku.value?.title} Kelas ${buku.value?.kelas} di SD Negeri Teja II.`
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Buku',
   title: buku.value?.title,
   description: `Buku Kurikulum Merdeka Kelas ${buku.value?.kelas} - ${buku.value?.pelajaran}`
@@ -280,8 +306,20 @@ defineOgImage('OgImage', {
         <template #viewer>
           <div class="h-full w-full bg-muted">
             <ClientOnly>
+              <div
+                v-if="pdfSrc && !pdfWorkerReady"
+                class="h-full flex flex-col items-center justify-center gap-3"
+              >
+                <UIcon
+                  name="i-lucide-loader"
+                  class="size-10 text-primary animate-spin"
+                />
+                <p class="text-highlighted font-medium text-base">
+                  Memuat Penampil Buku PDF...
+                </p>
+              </div>
               <NuxtPdfKit
-                v-if="pdfSrc"
+                v-else-if="pdfSrc"
                 :src="pdfSrc"
                 :provider="pdfProvider"
                 :theme="colorMode.value === 'dark' ? 'dark' : 'light'"

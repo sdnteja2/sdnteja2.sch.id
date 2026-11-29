@@ -132,7 +132,7 @@ const getInitials = (name: string) => {
                     :src="item.foto"
                     :alt="item.nama"
                     format="webp"
-                    :placeholder="[16, 16, 20, 0]"
+                    :placeholder="[16, 16, 20, 0.3]"
                     class="size-full object-cover [image-rendering:pixelated]"
                     loading="lazy"
                   />

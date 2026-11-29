@@ -12,7 +12,7 @@ useSeoMeta({
     'Kumpulan gagasan, artikel edukatif, praktik baik pembelajaran, dan refleksi pedagogis dari para pendidik SD Negeri Teja II.'
 })
 
-defineOgImage('OgImage', {
+defineOgImage('Sekolah', {
   page: 'Artikel',
   title: 'Artikel & Opini Edukasi',
   description: 'Kumpulan gagasan, artikel edukatif, dan praktik baik pembelajaran dari para pendidik SD Negeri Teja II.'
@@ -136,7 +136,7 @@ const filteredArticles = computed(() => {
                   :src="item.image"
                   :alt="item.title"
                   format="webp"
-                  :placeholder="[20, 12, 20, 0]"
+                  :placeholder="[20, 12, 20, 0.3]"
                   loading="lazy"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 [image-rendering:pixelated]"
                 />
