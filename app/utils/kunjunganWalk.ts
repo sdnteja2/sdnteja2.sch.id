@@ -18,6 +18,8 @@ const WORLD_BOUNDS = { minX: -44, maxX: 44, minZ: -49, maxZ: 59 }
 
 /** Objek yang tidak menghalangi jalan: atap, plafon, daun pohon, teks papan nama. */
 const IGNORED_NAME = /Roof|Ceiling|Canopy|SignText|Flag_/
+/** Objek peneduh: bila salah satunya ada di atas kepala, pengunjung dianggap di dalam ruangan/di bawah atap. */
+const COVER_NAME = /Roof|Ceiling|PorticoCanopy/
 
 interface WalkDoor {
   hinge: Object3D
@@ -52,19 +54,44 @@ export interface WalkSpawn {
 export class KunjunganWalker {
   private boxes: Float32Array
   private boxCount: number
+  private covers: Float32Array
   private doors: WalkDoor[] = []
+  private zones: { room: string, box: [number, number, number, number, number, number] }[] = []
   private feet = new Vector3()
   private eyeY = EYE_HEIGHT
   yaw = 0
   pitch = 0
   /** Nama ruangan dari pintu terdekat (kosong bila tidak dekat pintu). */
   nearbyRoom = ''
+  /** Sedang berada di bawah atap/plafon. */
+  covered = false
+  /** Jarak yang benar-benar ditempuh pada langkah simulasi terakhir (meter). */
+  lastMoved = 0
+
+  /** Posisi kaki di bidang tanah dan arah pandang, untuk peta mini. */
+  get pose() {
+    return { x: this.feet.x, z: this.feet.z, yaw: this.yaw }
+  }
 
   constructor(model: Object3D) {
     model.updateMatrixWorld(true)
     const list: number[] = []
     const doorParts = new Set<Object3D>()
     const hingePos = new Vector3()
+
+    // Zona ruangan (Empty kubus ±1 dari Blender): kotak dunia = sudut kubus x matrixWorld
+    const zoneBox = new Box3()
+    const zoneCorner = new Vector3()
+    model.traverse((obj) => {
+      if (!obj.userData?.room_zone) return
+      zoneBox.makeEmpty()
+      for (const sx of [-1, 1]) {
+        for (const sy of [-1, 1]) {
+          for (const sz of [-1, 1]) zoneBox.expandByPoint(zoneCorner.set(sx, sy, sz).applyMatrix4(obj.matrixWorld))
+        }
+      }
+      this.zones.push({ room: String(obj.userData.room || ''), box: [zoneBox.min.x, zoneBox.min.y, zoneBox.min.z, zoneBox.max.x, zoneBox.max.y, zoneBox.max.z] })
+    })
 
     model.traverse((obj) => {
       if (!obj.userData?.door) return
@@ -83,10 +110,17 @@ export class KunjunganWalker {
 
     const box = new Box3()
     const corner = new Vector3()
+    const coverList: number[] = []
     model.traverse((obj) => {
       const mesh = obj as Mesh
       if (!mesh.isMesh || doorParts.has(mesh)) return
-      if (IGNORED_NAME.test(mesh.name) || IGNORED_NAME.test(mesh.parent?.name ?? '')) return
+      const names = `${mesh.name} ${mesh.parent?.name ?? ''}`
+      if (COVER_NAME.test(names)) {
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
+        box.copy(mesh.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld)
+        coverList.push(box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z)
+      }
+      if (IGNORED_NAME.test(names)) return
 
       const colliders = mesh.userData?.colliders as number[] | undefined
       if (Array.isArray(colliders)) {
@@ -115,6 +149,15 @@ export class KunjunganWalker {
 
     this.boxes = new Float32Array(list)
     this.boxCount = list.length / 6
+    this.covers = new Float32Array(coverList)
+  }
+
+  private isCovered(x: number, z: number, headY: number): boolean {
+    const c = this.covers
+    for (let o = 0; o < c.length; o += 6) {
+      if (c[o + 1]! > headY && x >= c[o]! && x <= c[o + 3]! && z >= c[o + 2]! && z <= c[o + 5]!) return true
+    }
+    return false
   }
 
   /** Pindahkan pengunjung ke titik awal tanpa animasi. */
@@ -124,6 +167,7 @@ export class KunjunganWalker {
     let y = 0
     for (let i = 0; i < 6; i++) y = this.floorAt(x, z, y)
     this.feet.set(x, y, z)
+    this.covered = this.isCovered(x, z, y + BODY_HEIGHT)
     this.eyeY = this.feet.y + EYE_HEIGHT
     this.yaw = spawn.yaw
     this.pitch = -0.05
@@ -185,7 +229,10 @@ export class KunjunganWalker {
       mz = (-cos * input.forward - sin * input.strafe) * speed * dt
     }
 
+    this.lastMoved = 0
     if (mx !== 0 || mz !== 0) {
+      const startX = this.feet.x
+      const startZ = this.feet.z
       // Pecah langkah panjang agar tidak menembus dinding tipis
       const steps = Math.max(1, Math.ceil(Math.hypot(mx, mz) / 0.1))
       for (let s = 0; s < steps; s++) {
@@ -195,6 +242,8 @@ export class KunjunganWalker {
         if (!this.blocked(this.feet.x, nz, this.feet.y)) this.feet.z = nz
         this.feet.y = this.floorAt(this.feet.x, this.feet.z, this.feet.y)
       }
+      this.lastMoved = Math.hypot(this.feet.x - startX, this.feet.z - startZ)
+      this.covered = this.isCovered(this.feet.x, this.feet.z, this.feet.y + BODY_HEIGHT)
       changed = true
     }
 
@@ -231,7 +280,10 @@ export class KunjunganWalker {
         changed = true
       }
     }
-    this.nearbyRoom = nearest
+    // Di dalam ruangan: pakai nama ruangan itu, bukan pintu terdekat (bisa saja pintu ruangan sebelah di balik dinding)
+    const { x, y, z } = this.feet
+    const inside = this.zones.find(({ box: b }) => x >= b[0] && x <= b[3] && z >= b[2] && z <= b[5] && y + 1 >= b[1] && y <= b[4])
+    this.nearbyRoom = inside ? inside.room : nearest
     return changed
   }
 

@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import {
   kunjunganBangunan,
+  kunjunganInfoPoints,
   kunjunganPresets,
+  kunjunganRoomInfo,
   kunjunganWalkPoints,
   type KunjunganCameraPreset,
+  type KunjunganInfo,
   type KunjunganMode,
+  type KunjunganQuality,
   type KunjunganWalkPoint
 } from '~/utils/kunjungan'
 
@@ -40,12 +44,143 @@ const isLoaded = ref(false)
 const loadPercent = ref(0)
 const loadError = ref<string | null>(null)
 const showInfo = ref(true)
+const sound = ref(true)
+const pose = ref({ x: 0, z: 0, yaw: 0 })
 
 const setMode = (value: KunjunganMode) => {
   mode.value = value
   // Panel denah menutupi pandangan saat berjalan
   if (value === 'jelajah') showInfo.value = false
 }
+
+// ----- Kualitas tampilan -----
+// Ditentukan sekali saat halaman dibuka (pilihan tersimpan, atau otomatis "ringan" untuk perangkat
+// dengan CPU/RAM kecil). Kanvas baru dipasang setelah itu agar model tidak dimuat dua kali.
+const QUALITY_KEY = 'kunjungan-kualitas'
+const quality = ref<KunjunganQuality>('tinggi')
+const qualityReady = ref(false)
+
+onMounted(() => {
+  let saved: string | null = null
+  try {
+    saved = localStorage.getItem(QUALITY_KEY)
+  } catch {
+    saved = null
+  }
+  if (saved === 'tinggi' || saved === 'ringan') {
+    quality.value = saved
+  } else {
+    const nav = navigator as Navigator & { deviceMemory?: number }
+    if ((nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4) quality.value = 'ringan'
+  }
+  qualityReady.value = true
+})
+
+const toggleQuality = () => {
+  quality.value = quality.value === 'tinggi' ? 'ringan' : 'tinggi'
+  // Kanvas dipasang ulang (lihat :key), jadi model dimuat ulang dari cache browser
+  isLoaded.value = false
+  loadPercent.value = 0
+  loadError.value = null
+  try {
+    localStorage.setItem(QUALITY_KEY, quality.value)
+  } catch {
+    // Penyimpanan diblokir: pilihan tetap berlaku sampai halaman ditutup
+  }
+}
+
+// ----- Keterangan ruangan & titik info (mode Jelajah) -----
+const { data: siswa } = await useAsyncData('kunjungan-siswa', () => queryCollection('siswa').first())
+const { data: kepsek } = await useAsyncData('kunjungan-kepsek', () =>
+  queryCollection('guru').where('role', '=', 'Kepala Sekolah').first()
+)
+
+const activeInfo = computed<KunjunganInfo | null>(() => {
+  if (mode.value !== 'jelajah') return null
+  const room = nearbyRoom.value
+  if (room) {
+    const rombel = siswa.value?.rombels?.find(r => room === r.rombel || room.startsWith(`${r.rombel} `))
+    if (rombel) {
+      return {
+        title: room,
+        icon: 'i-lucide-school',
+        text: `${rombel.total} siswa (${rombel.male} laki-laki, ${rombel.female} perempuan). Wali kelas: ${rombel.wali}.`,
+        link: { label: 'Data Siswa', to: '/data/siswa' }
+      }
+    }
+    const info = kunjunganRoomInfo[room]
+    if (!info) return { title: room, icon: 'i-lucide-door-open', text: '' }
+    const text = room === 'Ruang Kepala Sekolah' && kepsek.value?.name
+      ? `${info.text} Kepala sekolah: ${kepsek.value.name}.`
+      : info.text
+    return { title: room, ...info, text }
+  }
+  const { x, z } = pose.value
+  return kunjunganInfoPoints.find(point => Math.hypot(point.position[0] - x, point.position[1] - z) <= point.radius) ?? null
+})
+
+// ----- Layar penuh -----
+// Fullscreen API dipakai bila tersedia (laptop, Android, iPad). iPhone tidak mendukung layar penuh untuk
+// elemen selain video, jadi penampil dibuat menutupi seluruh layar dengan CSS sebagai gantinya.
+type FullscreenElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void }
+type FullscreenDocument = Document & {
+  webkitFullscreenElement?: Element | null
+  webkitExitFullscreen?: () => Promise<void> | void
+}
+
+const viewer = useTemplateRef<HTMLDivElement>('viewer')
+const nativeFullscreen = ref(false)
+const pseudoFullscreen = ref(false)
+const isFullscreen = computed(() => nativeFullscreen.value || pseudoFullscreen.value)
+
+const syncFullscreen = () => {
+  const doc = document as FullscreenDocument
+  nativeFullscreen.value = !!(doc.fullscreenElement ?? doc.webkitFullscreenElement)
+}
+
+const toggleFullscreen = async () => {
+  const el = viewer.value as FullscreenElement | null
+  const doc = document as FullscreenDocument
+  if (!el) return
+  if (pseudoFullscreen.value) {
+    pseudoFullscreen.value = false
+    return
+  }
+  if (nativeFullscreen.value) {
+    if (doc.exitFullscreen) await doc.exitFullscreen()
+    else await doc.webkitExitFullscreen?.()
+    return
+  }
+  try {
+    if (el.requestFullscreen) await el.requestFullscreen()
+    else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen()
+    else pseudoFullscreen.value = true
+  } catch {
+    pseudoFullscreen.value = true
+  }
+}
+
+const onFullscreenKey = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && pseudoFullscreen.value) pseudoFullscreen.value = false
+}
+
+// Halaman di belakang tidak ikut tergulir saat penampil menutupi layar
+watch(pseudoFullscreen, (active) => {
+  document.documentElement.style.overflow = active ? 'hidden' : ''
+})
+
+onMounted(() => {
+  document.addEventListener('fullscreenchange', syncFullscreen)
+  document.addEventListener('webkitfullscreenchange', syncFullscreen)
+  window.addEventListener('keydown', onFullscreenKey)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('fullscreenchange', syncFullscreen)
+  document.removeEventListener('webkitfullscreenchange', syncFullscreen)
+  window.removeEventListener('keydown', onFullscreenKey)
+  document.documentElement.style.overflow = ''
+})
 </script>
 
 <template>
@@ -74,23 +209,34 @@ const setMode = (value: KunjunganMode) => {
       </div>
 
       <!-- Penampil 3D -->
-      <div class="relative h-[75vh] min-h-[460px] rounded-2xl border border-default overflow-hidden bg-[#f6c79c]">
+      <div
+        ref="viewer"
+        class="overflow-hidden bg-[#f6c79c]"
+        :class="isFullscreen
+          ? 'fixed inset-0 z-60 h-dvh w-full'
+          : 'relative h-[75vh] min-h-[460px] rounded-2xl border border-default'"
+      >
         <ClientOnly>
           <TresCanvas
+            v-if="qualityReady"
+            :key="quality"
             clear-color="#f6c79c"
-            shadows
+            :shadows="quality === 'tinggi'"
             render-mode="on-demand"
-            :dpr="[1, 1.5]"
+            :dpr="quality === 'tinggi' ? [1, 1.5] : 1"
           >
             <KunjunganSchoolScene
               :active-preset="activePreset"
               :mode="mode"
               :walk-point="walkPoint"
               :joystick="joystick"
+              :quality="quality"
+              :sound="sound"
               @loaded="isLoaded = true"
               @progress="(p: number) => (loadPercent = p)"
               @error="(msg: string) => (loadError = msg)"
               @room="(label: string) => (nearbyRoom = label)"
+              @pose="(value: { x: number, z: number, yaw: number }) => (pose = value)"
             />
           </TresCanvas>
         </ClientOnly>
@@ -140,15 +286,60 @@ const setMode = (value: KunjunganMode) => {
             </div>
           </div>
 
-          <UButton
-            :label="showInfo ? 'Tutup Info' : 'Info Denah'"
-            :icon="showInfo ? 'i-lucide-x' : 'i-lucide-info'"
-            color="neutral"
-            variant="subtle"
-            size="sm"
-            class="pointer-events-auto shadow-sm"
-            @click="showInfo = !showInfo"
-          />
+          <div class="pointer-events-auto flex flex-wrap justify-end gap-1.5">
+            <UTooltip
+              :text="isFullscreen ? 'Keluar dari layar penuh' : 'Layar penuh'"
+              :portal="false"
+            >
+              <UButton
+                :icon="isFullscreen ? 'i-lucide-minimize' : 'i-lucide-maximize'"
+                color="neutral"
+                variant="subtle"
+                size="sm"
+                class="shadow-sm"
+                :aria-label="isFullscreen ? 'Keluar dari layar penuh' : 'Tampilkan layar penuh'"
+                :aria-pressed="isFullscreen"
+                @click="toggleFullscreen"
+              />
+            </UTooltip>
+            <UTooltip
+              :text="quality === 'tinggi' ? 'Ganti ke mode ringan (tanpa bayangan, lebih hemat)' : 'Ganti ke kualitas tinggi (dengan bayangan)'"
+              :portal="false"
+            >
+              <UButton
+                :label="quality === 'tinggi' ? 'Kualitas Tinggi' : 'Mode Ringan'"
+                :icon="quality === 'tinggi' ? 'i-lucide-sparkles' : 'i-lucide-zap'"
+                color="neutral"
+                variant="subtle"
+                size="sm"
+                class="shadow-sm"
+                :ui="{ label: 'hidden sm:inline' }"
+                :aria-label="quality === 'tinggi' ? 'Kualitas tinggi aktif, ganti ke mode ringan' : 'Mode ringan aktif, ganti ke kualitas tinggi'"
+                @click="toggleQuality"
+              />
+            </UTooltip>
+            <UButton
+              v-if="mode === 'jelajah'"
+              :icon="sound ? 'i-lucide-volume-2' : 'i-lucide-volume-x'"
+              color="neutral"
+              variant="subtle"
+              size="sm"
+              class="shadow-sm"
+              :aria-label="sound ? 'Matikan suara langkah' : 'Nyalakan suara langkah'"
+              :aria-pressed="sound"
+              @click="sound = !sound"
+            />
+            <UButton
+              :label="showInfo ? 'Tutup Info' : 'Info Denah'"
+              :icon="showInfo ? 'i-lucide-x' : 'i-lucide-info'"
+              color="neutral"
+              variant="subtle"
+              size="sm"
+              class="shadow-sm"
+              :ui="{ label: 'hidden sm:inline' }"
+              @click="showInfo = !showInfo"
+            />
+          </div>
         </div>
 
         <div
@@ -174,28 +365,55 @@ const setMode = (value: KunjunganMode) => {
           </p>
         </div>
 
-        <!-- Nama ruangan saat berada di dekat pintu -->
+        <!-- Keterangan ruangan / titik info -->
         <Transition
-          enter-from-class="opacity-0 -translate-y-1"
-          leave-to-class="opacity-0 -translate-y-1"
+          enter-from-class="opacity-0 translate-y-1"
+          leave-to-class="opacity-0 translate-y-1"
           enter-active-class="transition duration-200"
           leave-active-class="transition duration-200"
         >
           <div
-            v-if="mode === 'jelajah' && nearbyRoom"
-            class="absolute top-28 sm:top-3 inset-x-0 flex justify-center pointer-events-none"
+            v-if="activeInfo"
+            :key="activeInfo.title"
+            class="absolute inset-x-3 top-36 sm:inset-x-auto sm:top-auto sm:bottom-20 sm:right-3 sm:w-80 rounded-xl bg-default/95 backdrop-blur p-3.5 shadow-md ring ring-default"
             aria-live="polite"
           >
-            <UBadge
-              color="primary"
-              size="lg"
-              icon="i-lucide-door-open"
-              class="shadow-md"
-            >
-              {{ nearbyRoom }}
-            </UBadge>
+            <div class="flex items-start gap-2.5">
+              <UIcon
+                :name="activeInfo.icon"
+                class="size-5 shrink-0 text-primary mt-0.5"
+              />
+              <div class="min-w-0 space-y-1">
+                <p class="text-sm font-bold text-highlighted">
+                  {{ activeInfo.title }}
+                </p>
+                <p
+                  v-if="activeInfo.text"
+                  class="text-xs text-muted leading-relaxed"
+                >
+                  {{ activeInfo.text }}
+                </p>
+                <UButton
+                  v-if="activeInfo.link"
+                  :to="activeInfo.link.to"
+                  :label="activeInfo.link.label"
+                  trailing-icon="i-lucide-arrow-right"
+                  size="xs"
+                  variant="link"
+                  class="px-0"
+                />
+              </div>
+            </div>
           </div>
         </Transition>
+
+        <!-- Peta mini (mode Jelajah) -->
+        <div
+          v-if="mode === 'jelajah' && isLoaded"
+          class="absolute right-3 bottom-20 sm:bottom-auto sm:top-14 pointer-events-none"
+        >
+          <KunjunganMinimap :pose="pose" />
+        </div>
 
         <!-- Joystick (hanya layar sentuh) -->
         <div

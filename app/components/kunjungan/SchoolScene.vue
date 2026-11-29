@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import type { Group, Mesh, MeshStandardMaterial, PerspectiveCamera } from 'three'
+import type { AmbientLight, Group, Mesh, MeshStandardMaterial, PerspectiveCamera } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { OrbitControls } from '@tresjs/cientos'
 import { dispose as disposeObject3D, useTres } from '@tresjs/core'
-import { KUNJUNGAN_MODEL_URL, type KunjunganCameraPreset, type KunjunganMode, type KunjunganWalkPoint } from '~/utils/kunjungan'
+import { KUNJUNGAN_MODEL_URL, type KunjunganCameraPreset, type KunjunganMode, type KunjunganQuality, type KunjunganWalkPoint } from '~/utils/kunjungan'
 import { KunjunganWalker, type WalkInput } from '~/utils/kunjunganWalk'
+import { KunjunganFootsteps } from '~/utils/kunjunganAudio'
 
 const props = defineProps<{
   activePreset: KunjunganCameraPreset
@@ -12,6 +14,10 @@ const props = defineProps<{
   walkPoint: KunjunganWalkPoint
   /** Arah dari joystick layar sentuh, x = kanan, y = maju, masing-masing -1..1. */
   joystick: { x: number, y: number }
+  /** Ringan: tanpa bayangan dan tekstur lebih sederhana (untuk HP dengan spesifikasi rendah). */
+  quality: KunjunganQuality
+  /** Bunyikan langkah kaki saat berjalan. */
+  sound: boolean
 }>()
 
 const emit = defineEmits<{
@@ -19,6 +25,7 @@ const emit = defineEmits<{
   progress: [percent: number]
   error: [message: string]
   room: [label: string]
+  pose: [pose: { x: number, z: number, yaw: number }]
 }>()
 
 interface OrbitControlsHandle {
@@ -39,6 +46,8 @@ const shadowOptions = {
 
 const model = shallowRef<Group | null>(null)
 const controlsRef = shallowRef<OrbitControlsHandle | null>(null)
+const ambientRef = shallowRef<AmbientLight | null>(null)
+const highQuality = computed(() => props.quality === 'tinggi')
 const { camera, invalidate, renderer } = useTres()
 
 const perspective = () => camera.value as PerspectiveCamera | undefined
@@ -68,6 +77,10 @@ const keys = new Set<string>()
 let rafId = 0
 let lastTime = 0
 let lastRoom = ''
+let lastPoseEmit = 0
+const footsteps = new KunjunganFootsteps()
+/** Cahaya tambahan saat di bawah atap: bagian dalam ruangan tidak terkena cahaya matahari. */
+const INDOOR_AMBIENT = 1.1
 
 const setLens = (fov: number, near: number) => {
   const cam = perspective()
@@ -92,10 +105,29 @@ const tick = (time: number) => {
   if (!walker || !cam) return
   const dt = Math.min(0.05, (time - lastTime) / 1000 || 0)
   lastTime = time
-  if (walker.update(dt, readInput(), cam)) invalidate()
+  const input = readInput()
+  let changed = walker.update(dt, input, cam)
+
+  // Terangkan ruangan secara halus saat masuk ke bawah atap
+  const ambient = ambientRef.value
+  if (ambient) {
+    // Mode ringan tanpa bayangan: matahari sudah menerangi bagian dalam, tidak perlu cahaya tambahan
+    const target = walker.covered && highQuality.value ? INDOOR_AMBIENT : 0
+    if (Math.abs(ambient.intensity - target) > 0.01) {
+      ambient.intensity += (target - ambient.intensity) * Math.min(1, dt * 4)
+      changed = true
+    }
+  }
+  if (changed) invalidate()
+
+  if (props.sound) footsteps.advance(walker.lastMoved, walker.covered, input.run)
   if (walker.nearbyRoom !== lastRoom) {
     lastRoom = walker.nearbyRoom
     emit('room', lastRoom)
+  }
+  if (changed && time - lastPoseEmit > 100) {
+    lastPoseEmit = time
+    emit('pose', walker.pose)
   }
 }
 
@@ -146,6 +178,7 @@ const startWalk = () => {
   if (!walker || !cam) return
   setLens(70, 0.08)
   walker.spawn(props.walkPoint, cam)
+  emit('pose', walker.pose)
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('keyup', onKeyUp)
   window.addEventListener('blur', onBlur)
@@ -176,6 +209,8 @@ const stopWalk = () => {
   el?.removeEventListener('pointercancel', onPointerUp)
   if (el) el.style.touchAction = ''
   walker?.resetDoors()
+  footsteps.reset()
+  if (ambientRef.value) ambientRef.value.intensity = 0
   if (lastRoom) {
     lastRoom = ''
     emit('room', '')
@@ -199,26 +234,31 @@ watch(() => props.walkPoint, (point) => {
   const cam = perspective()
   if (props.mode !== 'jelajah' || !walker || !cam) return
   walker.spawn(point, cam)
+  emit('pose', walker.pose)
   invalidate()
 })
 
 let unmounted = false
 
 onMounted(() => {
-  new GLTFLoader().load(
+  // Model dikompres Draco; dekoder disajikan dari public/draco (salinan three/examples/jsm/libs/draco/gltf)
+  const draco = new DRACOLoader().setDecoderPath('/draco/')
+  const loader = new GLTFLoader().setDRACOLoader(draco)
+  loader.load(
     KUNJUNGAN_MODEL_URL,
     (gltf) => {
       if (unmounted) {
         disposeObject3D(gltf.scene)
         return
       }
+      draco.dispose()
       gltf.scene.traverse((child) => {
         if ((child as Mesh).isMesh) {
-          child.castShadow = true
-          child.receiveShadow = true
+          child.castShadow = highQuality.value
+          child.receiveShadow = highQuality.value
           // Tekstur paving dan granit dilihat dari sudut miring; anisotropi mengurangi pola moiré
           const material = (child as Mesh).material as MeshStandardMaterial
-          if (material.map) material.map.anisotropy = 8
+          if (material.map) material.map.anisotropy = highQuality.value ? 8 : 2
         }
       })
       model.value = gltf.scene
@@ -233,6 +273,7 @@ onMounted(() => {
       }
     },
     (err) => {
+      draco.dispose()
       emit('error', err instanceof Error ? err.message : 'Gagal memuat model 3D')
     }
   )
@@ -241,6 +282,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   unmounted = true
   stopWalk()
+  footsteps.dispose()
   walker = null
   if (model.value) {
     disposeObject3D(model.value)
@@ -267,11 +309,16 @@ onBeforeUnmount(() => {
   />
 
   <TresHemisphereLight :args="['#fff2dc', '#e58e54', 1.25]" />
+  <TresAmbientLight
+    ref="ambientRef"
+    color="#fff6ea"
+    :intensity="0"
+  />
   <TresDirectionalLight
     :position="[35, 55, 25]"
     :intensity="2.3"
     color="#ffe1bc"
-    cast-shadow
+    :cast-shadow="highQuality"
     v-bind="shadowOptions"
     :shadow-camera-near="1"
     :shadow-camera-far="160"
