@@ -52,7 +52,9 @@ const createAlumniItemSchema = () =>
   z.object({
     nama: z.string().nonempty(),
     jabatan: z.string().nonempty(),
-    kutipan: property(z.string().nonempty()).editor({ input: 'textarea' })
+    instansi: z.string().optional(),
+    foto: z.string().optional(),
+    kutipan: property(z.string().optional()).editor({ input: 'textarea' })
   })
 
 const hiddenSeo = property(

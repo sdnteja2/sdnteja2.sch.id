@@ -7,7 +7,7 @@ interface Alumni {
   instansi?: string
   angkatan?: string
   foto?: string
-  kutipan: string
+  kutipan?: string
 }
 
 interface AlumniCta {
@@ -28,56 +28,7 @@ const props = defineProps<{
   items?: Alumni[]
 }>()
 
-const defaultAlumniList: Alumni[] = [
-  {
-    nama: 'Wiwi Widiawati, S.I.P.',
-    jabatan: 'Kepala Desa',
-    instansi: 'Pemerintah Desa Teja',
-    angkatan: 'Alumni 2005',
-    foto: '/alumni/wiwi-widiawati-kepala-desa-tiga-periode.webp',
-    kutipan: 'Pondasi kejujuran dan disiplin yang ditanamkan para guru di SDN Teja II menjadi bekal berharga dalam melayani masyarakat.'
-  },
-  {
-    nama: 'Deden Kurniawan, S.Pd.',
-    jabatan: 'Pendidik & Pembina Pramuka',
-    instansi: 'Dinas Pendidikan Kab. Majalengka',
-    angkatan: 'Alumni 2008',
-    foto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-    kutipan: 'Kecintaan saya pada dunia pendidikan dan kepanduan bermula dari bimbingan hangat bapak dan ibu guru di sekolah tercinta.'
-  },
-  {
-    nama: 'Rian Firmansyah, S.Kom.',
-    jabatan: 'Software Engineer',
-    instansi: 'Industri Teknologi Digital',
-    angkatan: 'Alumni 2012',
-    foto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-    kutipan: 'Rasa ingin tahu dan dorongan belajar yang dibangun sejak SD menjadi modal utama bersaing di era transformasi teknologi.'
-  },
-  {
-    nama: 'Nisa Anggraeni, S.Tr.Keb.',
-    jabatan: 'Bidan Desa',
-    instansi: 'Puskesmas Kec. Rajagaluh',
-    angkatan: 'Alumni 2014',
-    foto: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
-    kutipan: 'Nilai kepedulian dan kebersamaan di SDN Teja II memotivasi saya untuk terus mengabdi bagi kesehatan ibu dan anak di desa.'
-  },
-  {
-    nama: 'Arief Budiman, S.T.',
-    jabatan: 'Praktisi Infrastruktur & Sipil',
-    instansi: 'BUMN Konstruksi Nasional',
-    angkatan: 'Alumni 2010',
-    foto: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
-    kutipan: 'Pelajaran tentang kerja keras dan pantang menyerah di sekolah dasar selalu menjadi pedoman dalam menyelesaikan berbagai proyek di lapangan.'
-  },
-  {
-    nama: 'Siti Rahmawati, S.Farm.',
-    jabatan: 'Apoteker Klinis',
-    instansi: 'RSUD Kabupaten Majalengka',
-    angkatan: 'Alumni 2015',
-    foto: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80',
-    kutipan: 'Bimbingan bapak dan ibu guru membuka wawasan saya untuk mencintai sains dan terus melanjutkan pendidikan ke jenjang tinggi.'
-  }
-]
+const alumniList = computed(() => props.items ?? [])
 
 const getInitials = (name: string) => {
   if (!name) return 'A'
@@ -112,16 +63,19 @@ const getInitials = (name: string) => {
       </div>
 
       <!-- Alumni Marquee -->
-      <div class="relative w-full">
+      <div
+        v-if="alumniList.length"
+        class="relative w-full"
+      >
         <UMarquee
           pause-on-hover
           :repeat="3"
           :ui="{ root: '[--gap:--spacing(4)] [--duration:35s]', content: 'py-2' }"
         >
           <div
-            v-for="(item, idx) in (props.items && props.items.length ? props.items : defaultAlumniList)"
+            v-for="(item, idx) in alumniList"
             :key="idx"
-            class="w-72 sm:w-80 shrink-0 flex flex-col justify-between border border-default/80 bg-elevated rounded-2xl p-5 sm:p-6 shadow-sm transition-all duration-200 hover:border-primary/50 space-y-4"
+            class="w-72 sm:w-80 shrink-0 self-stretch flex flex-col justify-between border border-default/80 bg-elevated rounded-2xl p-5 sm:p-6 shadow-sm transition-all duration-200 hover:border-primary/50 space-y-4"
           >
             <!-- Bagian Foto & Angkatan -->
             <div class="space-y-3">
@@ -132,8 +86,9 @@ const getInitials = (name: string) => {
                     :src="item.foto"
                     :alt="item.nama"
                     format="webp"
-                    :placeholder="[16, 16, 20, 0.3]"
-                    class="size-full object-cover [image-rendering:pixelated]"
+                    width="128"
+                    height="128"
+                    class="size-full object-cover"
                     loading="lazy"
                   />
                   <span v-else>{{ getInitials(item.nama) }}</span>
@@ -153,7 +108,7 @@ const getInitials = (name: string) => {
                 <h3 class="text-base font-bold text-highlighted line-clamp-1">
                   {{ item.nama }}
                 </h3>
-                <div class="text-xs font-semibold text-primary line-clamp-1">
+                <div class="text-xs font-semibold text-primary line-clamp-2">
                   {{ item.jabatan }}
                 </div>
                 <div
@@ -166,7 +121,10 @@ const getInitials = (name: string) => {
             </div>
 
             <!-- Kutipan / Cerita Singkat -->
-            <div class="pt-3 border-t border-default/50 mt-auto">
+            <div
+              v-if="item.kutipan"
+              class="pt-3 border-t border-default/50 mt-auto"
+            >
               <p class="text-xs text-muted leading-relaxed italic line-clamp-4">
                 &ldquo;{{ item.kutipan }}&rdquo;
               </p>
