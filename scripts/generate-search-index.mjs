@@ -10,7 +10,7 @@ function parseYamlFrontmatter(content) {
     const kv = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/)
     if (kv) {
       let val = kv[2].trim()
-      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith('\'') && val.endsWith('\''))) {
         val = val.slice(1, -1)
       }
       result[kv[1]] = val
@@ -25,7 +25,7 @@ function parseSimpleYaml(content) {
     const kv = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/)
     if (kv) {
       let val = kv[2].trim()
-      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith('\'') && val.endsWith('\''))) {
         val = val.slice(1, -1)
       }
       result[kv[1]] = val

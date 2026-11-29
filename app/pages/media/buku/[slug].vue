@@ -71,7 +71,7 @@ function extractDriveId(url: string | undefined): string | null {
   const trimmed = url.trim()
   if (/^[a-zA-Z0-9_-]{25,}$/.test(trimmed)) return trimmed
   const match = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/)
-  return match ? match[1] : null
+  return match?.[1] ?? null
 }
 
 // Urutan sumber: pdfUrl (server statis, paling ringan) → Google Drive → link biasa

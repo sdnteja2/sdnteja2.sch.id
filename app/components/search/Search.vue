@@ -107,35 +107,36 @@ async function search(query: string) {
   }
 }
 
-function getItemIcon(item: { icon?: string, to?: string, prefix?: string }) {
-  if (item.to?.startsWith('/publikasi/panduan') || item.prefix?.includes('Panduan')) {
+function getItemIcon(item: { icon?: string, to?: unknown, prefix?: string }) {
+  const to = typeof item.to === 'string' ? item.to : ''
+  if (to.startsWith('/publikasi/panduan') || item.prefix?.includes('Panduan')) {
     return 'i-lucide-book-open'
   }
-  if (item.to?.startsWith('/media/buku') || item.prefix?.includes('Buku Digital')) {
+  if (to.startsWith('/media/buku') || item.prefix?.includes('Buku Digital')) {
     return 'i-lucide-book-copy'
   }
-  if (item.to?.startsWith('/publikasi/kegiatan') || item.prefix?.includes('Kegiatan')) {
+  if (to.startsWith('/publikasi/kegiatan') || item.prefix?.includes('Kegiatan')) {
     return 'i-lucide-calendar'
   }
-  if (item.to?.startsWith('/publikasi/berita') || item.prefix?.includes('Berita')) {
+  if (to.startsWith('/publikasi/berita') || item.prefix?.includes('Berita')) {
     return 'i-lucide-megaphone'
   }
-  if (item.to?.startsWith('/publikasi/artikel') || item.prefix?.includes('Artikel')) {
+  if (to.startsWith('/publikasi/artikel') || item.prefix?.includes('Artikel')) {
     return 'i-lucide-file-text'
   }
-  if (item.to?.startsWith('/data/guru') || item.prefix?.includes('Dewan Guru')) {
+  if (to.startsWith('/data/guru') || item.prefix?.includes('Dewan Guru')) {
     return 'i-lucide-graduation-cap'
   }
-  if (item.to?.startsWith('/data/bos') || item.prefix?.includes('BOS')) {
+  if (to.startsWith('/data/bos') || item.prefix?.includes('BOS')) {
     return 'i-lucide-receipt'
   }
-  if (item.to?.startsWith('/data/sekolah') || item.prefix?.includes('Sekolah')) {
+  if (to.startsWith('/data/sekolah') || item.prefix?.includes('Sekolah')) {
     return 'i-lucide-school'
   }
-  if (item.to?.startsWith('/data/siswa') || item.prefix?.includes('Siswa')) {
+  if (to.startsWith('/data/siswa') || item.prefix?.includes('Siswa')) {
     return 'i-lucide-users'
   }
-  if (item.to?.startsWith('/media/video') || item.prefix?.includes('Video')) {
+  if (to.startsWith('/media/video') || item.prefix?.includes('Video')) {
     return 'i-lucide-video'
   }
   return item.icon || 'i-lucide-file'

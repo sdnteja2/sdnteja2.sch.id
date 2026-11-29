@@ -1,3 +1,4 @@
+import { queryCollection } from '@nuxt/content/nitro'
 import staticSearchIndex from '../../public/search-index.json' with { type: 'json' }
 
 export default defineEventHandler(async (event) => {
