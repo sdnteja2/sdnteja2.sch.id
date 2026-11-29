@@ -34,3 +34,7 @@ visi-misi.md
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+
+# Sumber model 3D kunjungan: cadangan Blender & gambar pratinjau hasil script
+*.blend1
+kunjungan-3d/preview_*.png

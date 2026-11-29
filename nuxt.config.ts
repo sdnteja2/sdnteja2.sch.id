@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import tresTemplateOptions from '@tresjs/core/template-compiler-options'
 
 const contentRoutes = [
   '/',
@@ -7,6 +8,7 @@ const contentRoutes = [
   '/data/sekolah',
   '/data/guru',
   '/data/siswa',
+  '/kunjungan',
   '/media',
   '/media/buku',
   '/media/video',
@@ -51,7 +53,8 @@ export default defineNuxtConfig({
     'nuxt-studio',
     '@stefanobartoletti/nuxt-social-share',
     '@nuxt/scripts',
-    'nuxt-pdf-kit'
+    'nuxt-pdf-kit',
+    '@tresjs/nuxt'
   ],
 
   devtools: {
@@ -115,6 +118,16 @@ export default defineNuxtConfig({
   vite: {
     optimizeDeps: {
       include: ['slugify']
+    },
+    vue: {
+      template: {
+        compilerOptions: {
+          // Tag <Tres*> dan <primitive> adalah objek three.js, bukan komponen Vue.
+          // @tresjs/nuxt mengaturnya lewat vue.compilerOptions, tetapi di Nuxt 4.7 opsi itu
+          // tidak sampai ke compiler template Vite, jadi dipasang langsung di sini.
+          isCustomElement: tresTemplateOptions.template.compilerOptions.isCustomElement
+        }
+      }
     }
   },
 
