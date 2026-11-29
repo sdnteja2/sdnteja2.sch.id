@@ -18,10 +18,11 @@
 ### Gaya Visual & Material (Gaya Bruno Simon + Sesuai Foto Asli SDN Teja II)
 - **Palet Bruno Simon**: Tanah luar *terracotta-peach* hangat (`#f6c79c`), paving halaman *warm sandstone*, atap *coral-terracotta* cerah, dinding *warm cream*, tiang & aksen biru *teal-cyan*, pohon *mint-emerald*, dan pencahayaan *golden-hour*.
 - **Lantai teras & ruangan**: Granit ukuran **60×60 cm** (`MAT_Floor_Granit60`, tekstur ter-*pack* di `.blend` & `.glb`).
-- **Halaman sekeliling**: Paving block pola **anyam 45°** (`MAT_Paving_Anyam`, tekstur ter-*pack*), **kecuali** area Lapangan Upacara (beton polos bergaris putih + tiang bendera Merah Putih).
+- **Halaman sekeliling**: Paving block abu-abu pola **herringbone 45°** (bata 20×10 cm, `MAT_Paving_Herringbone`, tekstur ter-*pack*), **kecuali** area Lapangan Upacara (beton polos bergaris putih + tiang bendera Merah Putih).
 - **Papan nama ruangan**: Ukuran **60×20 cm** berwarna biru dengan teks putih 3D di atas pintu setiap ruangan.
 - **Kaca & pintu**: Kaca *tinted* gelap reflektif (`transmission=0` agar tampil jelas di Three.js/GLB), kusen aluminium gelap, daun pintu berpanel kaca atas dengan gagang perak.
 - **Atap**: Semua bangunan memakai **atap pelana murni** (2 bidang miring depan–belakang, dinding segitiga *ampig* putih tertutup penuh, lisplank coklat tua miring mengikuti atap).
+- **Atap menempel ke dinding**: bidang atap melewati puncak dinding tepat di garis dinding, lalu turun ke ujung overhang (sebelumnya seluruh atap melayang ±40 cm). Segitiga *ampig* kini sampai ke sisi bawah bubungan. Tiang teras disambung balok ke atap, termasuk teras barat UKS/Perpus dan portiko timur (atap portiko bertumpu di pelat kanopi).
 
 ### Detail Bangunan 1–5 & Pagar (Sesuai `Denah dan DED/denah.jpg`, DED PDF, & Foto Lapangan)
 1. **Bangunan 1 (`COL_Bangunan_1_Utara`)** — Utara, menghadap Selatan:
@@ -44,12 +45,28 @@
    - **Sisi Utara**: 1 jendela kecil tinggi 3-daun (`BV-1`).
    - **Sisi Selatan**: dinding putih polos tanpa kaca/jendela.
 6. **Pagar & Gerbang**:
-   - **Sisi Barat**: kosong tanpa pagar.
+   - **Sisi Barat**: tembok putih polos setinggi 1,8 m dari tembok selatan sampai pagar utara.
+   - **Sudut tenggara**: tembok bercelah sepanjang UKS/Perpus kini tersambung rapat ke tembok selatan.
    - **Sisi Timur**: tidak ada pagar di belakang Bangunan 2 & 3 (dinding bangunan langsung batas jalan); terdapat **Gerbang Mobil** (besi geser hitam antara WC & UKS) dan **Gerbang Kecil Biru** (jeruji beton biru + pintu besi hitam antara Bangunan 1 & Bangunan 2) yang menerus menjadi pagar tiang biru + kisi-kisi besi bergaris mengelilingi sisi utara Bangunan 1.
+
+### Pintu Berengsel & Perabot Ruangan
+- **Pintu bisa dibuka**: setiap daun pintu digantung pada Empty engsel `DOOR_<prefix>_<L|R>` dengan custom property `door`, `open_angle` (radian, selalu membuka ke dalam ruangan), dan `room` (nama ruangan). Ikut terekspor sebagai `userData` di Three.js (`export_extras=True`). Di web cukup putar engsel pada sumbu Y sebesar `open_angle`.
+- **Posisi pintu**: pintu ruangan di Bangunan 1 berada di ujung timur, di Bangunan 2 di ujung selatan (Kepsek sudah di sisi selatan). Jendela depan, bangku teras, bak tanaman, dan perabot ikut dicerminkan (`MirroredBatch`).
+- **Dinding belakang** Bangunan 1 & 2: hanya jendela kecil tinggi (`BV-1`) seperti Labkom, sesuai foto lapangan.
+- **Isi kelas** (Kelas I–VI): meja ganda 120×50 cm + bangku sesuai jumlah siswa per rombel, papan tulis di dinding sisi pintu, meja & kursi guru, 2 lemari dua pintu di dinding seberang.
+- **Ruang Guru**: 7 meja administrasi guru (map, kertas, wadah pulpen) + 1 meja operator (komputer & printer), 4 lemari kayu, 2 lemari arsip besi, papan informasi, dan dispenser air.
+- **Ruang Kepala Sekolah**: meja kerja, 2 kursi tamu, lemari.
+- Perabot digabung menjadi satu mesh per material per gedung (`BoxBatch`) agar ringan di web.
+- Pratinjau: `preview_paving.png`, `preview_pintu_terbuka.png`, `preview_kelas_dalam.png`, `preview_kelas_atas.png`, `preview_kelas_atas_b2.png`, `preview_ruang_guru_dalam.png`, `preview_ruang_guru_atas.png`, `preview_depan_b1.png`, `preview_depan_b2.png`, `preview_belakang_b1.png`, `preview_belakang_b2.png` (pintu dibuka & atap disembunyikan hanya saat render pratinjau).
 
 ### Web Viewer Interaktif (`bun run dev` → `http://localhost:3000/kunjungan`)
 - Menyatu dengan website utama: Nuxt 4 + Nuxt UI + TresJS v5 + Three.js, halaman `/kunjungan`.
-- OrbitControls luar, 5 preset kamera (`Tampak Udara`, `Tampak Atas`, `Lapangan Upacara`, `Bangunan 1 (Utara)`, `Gerbang Mobil & UKS`), dan panel info denah.
+- **Mode Lihat**: OrbitControls luar, 5 preset kamera (`Tampak Udara`, `Tampak Atas`, `Lapangan Upacara`, `Bangunan 1 (Utara)`, `Gerbang Mobil & UKS`), dan panel info denah.
+- **Mode Jelajah** (sudut pandang orang, tanpa karakter): `app/utils/kunjunganWalk.ts`.
+  - Kontrol: `W A S D` / panah untuk berjalan, `Q`/`E` atau panah kiri/kanan untuk berbelok, seret untuk menoleh, `Shift` untuk berlari; di HP joystick (`KunjunganJoystick`) + geser layar.
+  - Penghalang dari AABB tiap mesh (dinding, kaca, tiang, pagar) + `userData.colliders` perabot dari Blender; lantai/anak tangga ≤ 0,43 m bisa dinaiki; mata 1,55 m di atas lantai.
+  - Pintu (`DOOR_*`) membuka otomatis bila jarak < 2,4 m dan menutup bila > 3,2 m; nama ruangan pintu terdekat tampil di atas layar.
+  - Titik awal: Lapangan, Kelas V, Ruang Guru, Kelas II, Kelas I / Labkom, UKS, Perpustakaan (`kunjunganWalkPoints` di `app/utils/kunjungan.ts`).
 
 ---
 
