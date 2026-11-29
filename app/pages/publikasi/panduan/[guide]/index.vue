@@ -8,7 +8,7 @@ const { data: chapters } = await useAsyncData(`panduan-chapters-${guideKey.value
     .where('guide', '=', guideKey.value)
     .all()
   return items.sort((a, b) => (Number(a.chapter) || 0) - (Number(b.chapter) || 0))
-})
+}, { default: () => [] })
 
 const guideInfo = computed(() => {
   if (guideKey.value === 'ipas') {
@@ -111,7 +111,7 @@ defineOgImage('Sekolah', {
 
         <div class="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3">
           <UButton
-            v-if="chapters.length > 0"
+            v-if="chapters[0]"
             :to="chapters[0].path"
             label="Mulai Baca dari Bab 1"
             icon="i-lucide-play"

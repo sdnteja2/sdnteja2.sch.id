@@ -2,5 +2,6 @@
 import withNuxt from './.nuxt/eslint.config.mjs'
 
 export default withNuxt({
-  ignores: ['.agents/**']
+  // Folder berawalan titik berisi konfigurasi alat pengembang lokal, bukan kode situs
+  ignores: ['.*/**']
 })

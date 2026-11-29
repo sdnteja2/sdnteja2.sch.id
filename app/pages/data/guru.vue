@@ -13,7 +13,7 @@ interface StaffMember {
   tugas: string
   pendidikan: string
   sertifikasi?: boolean
-  avatar: string
+  avatar?: string
   socials?: SocialItem[] | Record<string, string>
 }
 
@@ -70,7 +70,7 @@ function getStaffSocials(staff: StaffMember): NormalizedSocial[] {
 
   if (Array.isArray(staff.socials)) {
     return staff.socials
-      .filter((item) => Boolean(item && item.url))
+      .filter(item => Boolean(item && item.url))
       .map((item) => {
         const meta = resolveSocialMeta(item.platform || item.url)
         return {
