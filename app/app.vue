@@ -290,7 +290,7 @@ const navItems = computed<NavigationMenuItem[]>(() => [
                 </p>
                 <div class="pt-1 text-xs text-muted space-y-1">
                   <p>Jl. Desa Teja, Kec. Rajagaluh, Kab. Majalengka 45472</p>
-                  <p>NPSN: 20246347 • Akreditasi B</p>
+                  <p>NPSN: 20246133 • Akreditasi B</p>
                 </div>
               </div>
             </template>

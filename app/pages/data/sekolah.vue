@@ -9,7 +9,7 @@ interface FacilityItem {
 
 const defaultIdentity = [
   { label: 'Nama Sekolah', value: 'SD Negeri Teja II' },
-  { label: 'NPSN', value: '20246347' },
+  { label: 'NPSN', value: '20246133' },
   { label: 'Bentuk Pendidikan', value: 'Sekolah Dasar (SD)' },
   { label: 'Status Sekolah', value: 'Negeri' },
   { label: 'Status Kepemilikan', value: 'Pemerintah Daerah' },
@@ -140,7 +140,7 @@ defineOgImage('Sekolah', {
             size="lg"
             class="self-start md:self-auto font-mono text-sm"
           >
-            NPSN: {{ page?.npsn || '20246347' }}
+            NPSN: {{ page?.npsn || '20246133' }}
           </UBadge>
         </div>
       </div>

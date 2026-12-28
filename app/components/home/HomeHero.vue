@@ -55,7 +55,7 @@ const links = computed<ButtonProps[]>(() => [
 const defaultHighlights: HighlightItem[] = [
   {
     icon: 'i-lucide-badge-check',
-    title: 'NPSN Resmi: 20246347',
+    title: 'NPSN Resmi: 20246133',
     description: 'Kemendikbudristek RI'
   },
   {
