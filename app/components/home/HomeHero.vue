@@ -34,13 +34,6 @@ const props = defineProps<{
 
 const defaultLinks: ButtonProps[] = [
   {
-    label: 'Informasi Pendaftaran',
-    to: '/spmb',
-    icon: 'i-lucide-user-plus',
-    size: 'lg',
-    color: 'primary'
-  },
-  {
     label: 'Jelajahi Profil',
     to: '#profil',
     icon: 'i-lucide-school',
@@ -49,6 +42,15 @@ const defaultLinks: ButtonProps[] = [
     variant: 'subtle'
   }
 ]
+
+// Ajakan mendaftar hanya muncul selama formulir SPMB dibuka
+const { data: spmb } = useSpmbStatus()
+const links = computed<ButtonProps[]>(() => [
+  ...(spmb.value?.terbuka
+    ? [{ label: 'Daftar Murid Baru', to: '/spmb', icon: 'i-lucide-user-plus', size: 'lg', color: 'primary' } satisfies ButtonProps]
+    : []),
+  ...(props.data?.links?.length ? props.data.links : defaultLinks)
+])
 
 const defaultHighlights: HighlightItem[] = [
   {
@@ -78,7 +80,7 @@ const defaultHighlights: HighlightItem[] = [
   <div class="relative">
     <UPageHero
       orientation="horizontal"
-      :links="props.data?.links?.length ? props.data.links : defaultLinks"
+      :links="links"
       :ui="{
         container: '!pt-3 !pb-8 sm:!pt-6 sm:!pb-12 lg:!pt-8 lg:!pb-14 gap-8 lg:gap-12 items-center',
         title: 'text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-highlighted leading-tight',

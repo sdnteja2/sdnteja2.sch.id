@@ -144,12 +144,6 @@ const navItems = computed<NavigationMenuItem[]>(() => [
     ]
   },
   {
-    label: 'SPMB',
-    icon: 'i-lucide-user-plus',
-    to: '/spmb',
-    active: route.path.startsWith('/spmb')
-  },
-  {
     label: 'Publikasi',
     icon: 'i-lucide-newspaper',
     active: route.path.startsWith('/publikasi'),

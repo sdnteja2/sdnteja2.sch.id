@@ -22,11 +22,6 @@ hero:
   title_highlight: Cerdas, Berkarakter & Berakhlak Mulia
   description: Selamat datang di website resmi SD Negeri Teja II. Kami berkomitmen menghadirkan ekosistem pendidikan dasar yang ramah anak, berakar pada budi pekerti luhur, serta mendorong setiap siswa berkembang dengan gembira dan berprestasi.
   links:
-    - label: Informasi Pendaftaran
-      to: /spmb
-      icon: i-lucide-user-plus
-      size: lg
-      color: primary
     - label: Jelajahi Profil
       to: "#profil"
       icon: i-lucide-school
