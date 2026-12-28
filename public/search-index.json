@@ -3905,6 +3905,17 @@
     "level": 1
   },
   {
+    "id": "/spmb",
+    "title": "SPMB SDN Teja II",
+    "titles": [
+      "SPMB",
+      "PPDB"
+    ],
+    "content": "Informasi Sistem Penerimaan Murid Baru (SPMB, dulu PPDB) kelas 1 SD Negeri Teja II, Kecamatan Rajagaluh, Kabupaten Majalengka.",
+    "icon": "i-lucide-user-plus",
+    "level": 1
+  },
+  {
     "id": "/data/sekolah#fasilitas",
     "title": "Fasilitas: Ruang Kelas Nyaman",
     "titles": [

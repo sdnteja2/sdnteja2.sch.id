@@ -8,7 +8,7 @@ alumni_section:
     description: Mari pererat silaturahmi almamater, berbagi kisah inspirasi, dan berpartisipasi dalam kemajuan adik-adik kelas.
     link:
       label: Ikatan Alumni & Kontak
-      to: "#kontak"
+      to: /data/sekolah#kontak
       icon: i-lucide-users
       color: primary
 description: Website resmi SD Negeri Teja II, Kecamatan Rajagaluh, Kabupaten Majalengka. Sekolah ramah anak yang menumbuhkan karakter dan potensi siswa.
@@ -23,7 +23,7 @@ hero:
   description: Selamat datang di website resmi SD Negeri Teja II. Kami berkomitmen menghadirkan ekosistem pendidikan dasar yang ramah anak, berakar pada budi pekerti luhur, serta mendorong setiap siswa berkembang dengan gembira dan berprestasi.
   links:
     - label: Informasi Pendaftaran
-      to: "#kontak"
+      to: /spmb
       icon: i-lucide-user-plus
       size: lg
       color: primary

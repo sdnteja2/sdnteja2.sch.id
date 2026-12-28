@@ -35,7 +35,7 @@ const props = defineProps<{
 const defaultLinks: ButtonProps[] = [
   {
     label: 'Informasi Pendaftaran',
-    to: '#kontak',
+    to: '/spmb',
     icon: 'i-lucide-user-plus',
     size: 'lg',
     color: 'primary'

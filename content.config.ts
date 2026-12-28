@@ -244,6 +244,27 @@ export const collections = {
       extracurriculars: z.array(createExtracurricularSchema())
     })
   }),
+  spmb: defineCollection({
+    source: '4.spmb.yml',
+    type: 'data',
+    schema: z.object({
+      title: z.string().nonempty(),
+      description: property(z.string().nonempty()).editor({ input: 'textarea' }),
+      catatan: property(z.string().nonempty()).editor({ input: 'textarea' }),
+      syarat_usia: z.array(createLabelValueSchema()),
+      jalur: z.array(createHabitSchema()),
+      berkas: z.array(z.string().nonempty()),
+      alur: z.array(createHabitSchema()),
+      faq: z.array(z.object({
+        label: z.string().nonempty(),
+        content: z.string().nonempty()
+      })),
+      sumber: z.object({
+        label: z.string().nonempty(),
+        to: z.string().nonempty()
+      })
+    })
+  }),
   bos: defineCollection({
     source: '3.bos.yml',
     type: 'data',

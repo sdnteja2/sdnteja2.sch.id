@@ -6,5 +6,12 @@
 	"assets": {
 		"directory": "./.output/public",
 		"binding": "ASSETS"
-	}
+	},
+	"ratelimits": [
+		{
+			"name": "SPMB_LIMIT",
+			"namespace_id": "2701",
+			"simple": { "limit": 10, "period": 60 }
+		}
+	]
 }
