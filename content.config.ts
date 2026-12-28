@@ -326,7 +326,7 @@ export const collections = {
       date: z.union([z.string(), z.date()]).optional(),
       tag: z.string().optional(),
       cover: property(z.string().optional()).editor({ input: 'media' }),
-      gallery: z.array(z.string()).optional()
+      gallery: z.array(z.object({ src: z.string(), caption: z.string().optional() })).optional()
     })
   }),
   panduan: defineCollection({

@@ -66,6 +66,28 @@
     "level": 1
   },
   {
+    "id": "/publikasi/berita/pertemuan-orang-tua-akhir-semester-2026",
+    "title": "Sekolah dan Orang Tua Bertemu di Akhir Semester Pertama",
+    "titles": [
+      "Publikasi",
+      "Berita"
+    ],
+    "content": "SDN Teja II mengundang orang tua murid ke sekolah pada akhir semester pertama tahun ajaran 2026/2027.",
+    "icon": "i-lucide-megaphone",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/berita/revitalisasi-sekolah-2026",
+    "title": "Revitalisasi SDN Teja II Selesai, Ruang Kelas Kembali Dipakai",
+    "titles": [
+      "Publikasi",
+      "Berita"
+    ],
+    "content": "Perbaikan ruang kelas, ruang guru, perpustakaan, UKS, laboratorium komputer, toilet, dan halaman SDN Teja II selesai pada Desember 2026.",
+    "icon": "i-lucide-megaphone",
+    "level": 1
+  },
+  {
     "id": "/publikasi/berita/pergantian-kepala-sekolah-bu-ely-ditunjuk-sebagai-plt-menggantikan-pak-yusup",
     "title": "Pergantian Kepala Sekolah: Bu Ely Ditunjuk Sebagai PLT Menggantikan Pak Yusup",
     "titles": [
@@ -121,6 +143,39 @@
     "level": 1
   },
   {
+    "id": "/publikasi/berita/pemeriksaan-kesehatan-murid-agustus-2026",
+    "title": "Murid SDN Teja II Menjalani Pemeriksaan Kesehatan",
+    "titles": [
+      "Publikasi",
+      "Berita"
+    ],
+    "content": "Petugas kesehatan datang ke SDN Teja II pada Agustus 2026 untuk memeriksa murid, mulai dari tekanan darah sampai ketajaman penglihatan.",
+    "icon": "i-lucide-megaphone",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/berita/kemah-pramuka-jamnas-2026",
+    "title": "Regu Pramuka SDN Teja II Ikut Kemah Jamnas 2026",
+    "titles": [
+      "Publikasi",
+      "Berita"
+    ],
+    "content": "Regu Pramuka SDN Teja II berlatih dan menyiapkan perlengkapan di sekolah sebelum mendirikan pangkalan di bumi perkemahan.",
+    "icon": "i-lucide-megaphone",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/berita/kartu-ucapan-hari-guru-2026",
+    "title": "Murid Rayakan Hari Guru dengan Kartu Ucapan Buatan Sendiri",
+    "titles": [
+      "Publikasi",
+      "Berita"
+    ],
+    "content": "Pada Hari Guru Nasional 25 November 2026, murid SDN Teja II membuat kartu ucapan sendiri dan memberikannya kepada guru.",
+    "icon": "i-lucide-megaphone",
+    "level": 1
+  },
+  {
     "id": "/publikasi/kegiatan/sertijab",
     "title": "Serah Terima Jabatan Kepala Sekolah",
     "titles": [
@@ -143,6 +198,116 @@
     "level": 1
   },
   {
+    "id": "/publikasi/kegiatan/hari-kartini-2026",
+    "title": "Peringatan Hari Kartini",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Murid dan guru mengenakan kebaya, batik, dan pangsi, lalu membuat karya bersama di kelas.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/hari-lahir-pancasila-2026",
+    "title": "Upacara Hari Lahir Pancasila",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Guru dan murid mengikuti upacara bendera pada 1 Juni 2026.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/tahun-baru-islam-1448",
+    "title": "Pawai Tahun Baru Islam 1448 H",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Murid berjalan keliling desa membawa poster buatan sendiri untuk menyambut 1 Muharam.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/pelepasan-kelas-6-2026",
+    "title": "Pelepasan Kelas VI dan Kenaikan Kelas 2026",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Penampilan murid, pembagian penghargaan, dan perpisahan dengan kakak kelas VI di halaman sekolah.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/mpls-2026",
+    "title": "MPLS Tahun Ajaran 2026/2027",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Murid kelas 1 mengenal sekolah, guru, dan teman barunya selama Masa Pengenalan Lingkungan Sekolah.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/kemah-pramuka-2026",
+    "title": "Kemah Pramuka Jamnas 2026",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Mulai dari membuat perlengkapan dan berlatih di sekolah sampai mendirikan pangkalan SDN Teja II di bumi perkemahan.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/pemeriksaan-kesehatan-2026",
+    "title": "Pemeriksaan Kesehatan Murid",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Petugas kesehatan memeriksa murid di sekolah, mulai dari tekanan darah sampai ketajaman penglihatan.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/hari-guru-2026",
+    "title": "Kartu Ucapan untuk Hari Guru",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Murid membuat kartu ucapan sendiri dan memberikannya kepada guru pada Hari Guru Nasional.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/pertemuan-orang-tua-desember-2026",
+    "title": "Pertemuan Sekolah dan Orang Tua Murid",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Orang tua dan guru duduk bersama di akhir semester pertama tahun ajaran 2026/2027.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/revitalisasi-sekolah-2026",
+    "title": "Revitalisasi Sekolah 2026",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Perjalanan perbaikan ruang kelas, ruang guru, perpustakaan, UKS, laboratorium komputer, toilet, dan halaman SDN Teja II, dari kondisi awal sampai dipakai kembali oleh murid.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
     "id": "/publikasi/kegiatan/mpls",
     "title": "MPLS Tahun Ajaran 2025/2026",
     "titles": [
@@ -150,6 +315,83 @@
       "Kegiatan"
     ],
     "content": "Kegiatan Masa Pengenalan Lingkungan Sekolah SD Negeri Teja II 2025",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/pelepasan-kelas-6-2025",
+    "title": "Pelepasan Kelas VI 2025",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Murid kelas VI berpamitan kepada guru dan adik kelas di halaman sekolah.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/jambore-ranting-2025",
+    "title": "Jambore Ranting Rajagaluh 2025",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Regu Pramuka SDN Teja II berkemah dan mengikuti lomba bersama gugus depan lain se-Kecamatan Rajagaluh.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/aksi-bersih-sekolah-2025",
+    "title": "Aksi Bersih Sekolah",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Murid dan guru membersihkan halaman, memilah sampah, dan menanam pohon.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/maulid-nabi-2025",
+    "title": "Peringatan Maulid Nabi 1447 H",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Maulid Nabi Muhammad SAW diperingati dengan makan bersama. Setiap kelas membawa tumpeng dan buah, lalu menikmatinya di halaman sekolah.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/hari-santri-2025",
+    "title": "Peringatan Hari Santri 2025",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Murid berjalan keliling desa membawa poster ucapan, lalu mengerjakan tugas di saung tepi sawah.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/kegiatan-ramadan-2026",
+    "title": "Kegiatan Ramadan 1447 H",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Salat Duha berjamaah, membaca Al-Qur'an, dan belajar bersama selama pekan pertama Ramadan di sekolah.",
+    "icon": "i-lucide-calendar",
+    "level": 1
+  },
+  {
+    "id": "/publikasi/kegiatan/halal-bihalal-2026",
+    "title": "Halal Bihalal Setelah Idulfitri",
+    "titles": [
+      "Publikasi",
+      "Kegiatan"
+    ],
+    "content": "Hari pertama masuk setelah libur Lebaran dibuka dengan saling bersalaman di halaman sekolah.",
     "icon": "i-lucide-calendar",
     "level": 1
   },

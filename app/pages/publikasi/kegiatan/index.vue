@@ -134,10 +134,8 @@ const filteredActivities = computed(() => {
                 <NuxtImg
                   :src="item.cover"
                   :alt="item.title"
-                  format="webp"
-                  :placeholder="[20, 12, 20, 0.3]"
                   loading="lazy"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 [image-rendering:pixelated]"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60" />
                 <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs">

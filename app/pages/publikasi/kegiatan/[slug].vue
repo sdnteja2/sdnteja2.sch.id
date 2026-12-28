@@ -33,14 +33,17 @@ defineOgImage('Sekolah', {
   description: page.value?.description
 })
 
-// Mengambil gambar dari server /api/get-images menggunakan composable
+// Galeri ditulis di berkas kegiatan; kegiatan lama tanpa galeri mengambil foto dari Cloudinary lewat tag
 const {
   data: serverImages,
   pending: imagesLoading,
   error: imagesError
-} = useKegiatanImages(computed(() => page.value?.tag))
+} = useKegiatanImages(computed(() => page.value?.gallery?.length ? undefined : page.value?.tag))
 
-const galleryImages = computed(() => {
+const galleryImages = computed<{ src: string, alt?: string, caption?: string }[]>(() => {
+  if (page.value?.gallery?.length) {
+    return page.value.gallery.map(foto => ({ ...foto, alt: foto.caption ?? page.value?.title }))
+  }
   if (serverImages.value && serverImages.value.length > 0) {
     return serverImages.value
   }
@@ -190,9 +193,7 @@ const formatDate = (val: string | Date | undefined) => {
         <NuxtImg
           :src="page.cover"
           :alt="page.title"
-          format="webp"
-          :placeholder="[30, 16, 25, 0.3]"
-          class="w-full h-auto max-h-[460px] object-cover group-hover:scale-102 transition-transform duration-300 [image-rendering:pixelated]"
+          class="w-full h-auto max-h-[460px] object-cover group-hover:scale-102 transition-transform duration-300"
         />
         <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center pointer-events-none">
           <div class="opacity-0 group-hover:opacity-100 transition-opacity bg-black/70 text-white px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5">
@@ -263,11 +264,15 @@ const formatDate = (val: string | Date | undefined) => {
             <NuxtImg
               :src="img.src"
               :alt="img.alt || page?.title"
-              format="webp"
-              :placeholder="[20, 14, 20, 0.3]"
               loading="lazy"
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 [image-rendering:pixelated]"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
+            <p
+              v-if="img.caption"
+              class="absolute inset-x-0 bottom-0 bg-black/65 text-white text-xs leading-snug px-3 py-2"
+            >
+              {{ img.caption }}
+            </p>
             <div class="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center">
               <UIcon
                 name="i-lucide-maximize"
@@ -335,7 +340,7 @@ const formatDate = (val: string | Date | undefined) => {
               <img
                 v-if="selectedImage"
                 :src="selectedImage"
-                :alt="page?.title"
+                :alt="galleryImages[currentImageIndex]?.alt || page?.title"
                 class="max-h-[85vh] max-w-full object-contain rounded-xl shadow-2xl"
                 @load="onFullscreenImageLoad"
               >
@@ -351,8 +356,8 @@ const formatDate = (val: string | Date | undefined) => {
               >
                 {{ currentImageIndex + 1 }} / {{ galleryImages.length }}
               </UBadge>
-              <p class="text-xs sm:text-sm text-white/70 max-w-md truncate">
-                {{ page?.title }}
+              <p class="text-xs sm:text-sm text-white/70 max-w-md">
+                {{ galleryImages[currentImageIndex]?.caption || page?.title }}
               </p>
             </div>
           </div>
