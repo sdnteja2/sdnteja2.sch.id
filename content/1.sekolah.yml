@@ -19,7 +19,7 @@ identity:
   - label: Nama Sekolah
     value: SD Negeri Teja II
   - label: NPSN
-    value: "20246347"
+    value: "20246133"
   - label: Bentuk Pendidikan
     value: Sekolah Dasar (SD)
   - label: Status Sekolah
@@ -36,7 +36,7 @@ identity:
     value: Susi Susanti, S.Pd.I., M.Pd.
   - label: Operator Sekolah
     value: Tim Pendataan SDN Teja II
-npsn: "20246347"
+npsn: "20246133"
 verification_notice:
   title: Verifikasi Data Resmi
   description: Data ini tersinkronisasi dengan Data Pokok Pendidikan (Dapodik) Kementerian Pendidikan Dasar dan Menengah RI.
