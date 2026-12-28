@@ -16,23 +16,6 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // Khusus untuk preview & demonstrasi lokal (/verifikasi/demo atau /verifikasi/contoh)
-  if (slug.toLowerCase() === 'demo' || slug.toLowerCase() === 'contoh') {
-    return {
-      status: 'success',
-      data: {
-        no_surat: '421.2/028/SDN.Teja.II/IX/2026',
-        perihal: 'Surat Tugas Pelaksanaan ANBK & Pembiasaan Literasi Digital',
-        tanggal: '25/09/2026',
-        penandatangan: 'Susi Susanti, S.Pd.I., M.Pd.',
-        jabatan: 'Kepala Sekolah',
-        url_dokumen: 'https://drive.google.com/drive/folders/1D7SyY8zbczZOFXfGzt3aj5WNRa6WpEZN',
-        slug: slug.toUpperCase(),
-        status_valid: true
-      }
-    }
-  }
-
   // URL Google Apps Script Web App (diambil dari env NUXT_PUBLIC_APPS_SCRIPT_URL)
   const scriptUrl = config.public?.appsScriptUrl || process.env.NUXT_PUBLIC_APPS_SCRIPT_URL
 
