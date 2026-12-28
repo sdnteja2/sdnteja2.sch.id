@@ -1,0 +1,52 @@
+title: SPMB SDN Teja II
+description: Informasi Sistem Penerimaan Murid Baru (SPMB, dulu PPDB) kelas 1 SD Negeri Teja II, Kecamatan Rajagaluh, Kabupaten Majalengka.
+catatan: Penerimaan murid ditetapkan melalui SPMB resmi Pemerintah Kabupaten Majalengka. Pra-pendaftaran di situs ini membantu sekolah mendata calon murid, belum berarti anak diterima.
+syarat_usia:
+  - label: 7 tahun ke atas
+    value: Diprioritaskan dalam penerimaan kelas 1.
+  - label: 6 tahun
+    value: Boleh mendaftar.
+  - label: 5 tahun 6 bulan
+    value: Hanya untuk anak dengan kecerdasan atau bakat istimewa dan kesiapan psikis, dengan rekomendasi tertulis psikolog profesional. Bila psikolog tidak tersedia, rekomendasi dapat diberikan dewan guru.
+jalur:
+  - title: Domisili
+    desc: Untuk anak yang tinggal di wilayah penerimaan sekolah. Kartu keluarga terbit paling singkat 1 tahun sebelum tanggal pendaftaran.
+    icon: i-lucide-map-pin
+  - title: Afirmasi
+    desc: Untuk anak dari keluarga ekonomi tidak mampu dan anak penyandang disabilitas, dengan bukti pendukungnya.
+    icon: i-lucide-heart-handshake
+  - title: Mutasi
+    desc: Untuk anak yang pindah domisili karena tugas orang tua/wali, dan anak guru yang mendaftar di sekolah tempat orang tuanya mengajar.
+    icon: i-lucide-truck
+berkas:
+  - Akta kelahiran, atau surat keterangan lahir yang dilegalisasi kepala desa/lurah
+  - Kartu keluarga
+  - Bukti pendukung jalur afirmasi, bila mendaftar lewat jalur ini
+  - Surat penugasan orang tua dan surat keterangan pindah domisili, bila mendaftar lewat jalur mutasi
+alur:
+  - title: Baca syaratnya
+    desc: Pastikan usia anak dan jalur pendaftarannya sesuai.
+    icon: i-lucide-book-open-check
+  - title: Isi pra-pendaftaran
+    desc: Isi formulir singkat di situs ini saat sudah dibuka, lalu simpan nomor pendaftarannya.
+    icon: i-lucide-clipboard-pen
+  - title: Bawa berkas ke sekolah
+    desc: Tunjukkan nomor pendaftaran, akta kelahiran, dan kartu keluarga kepada panitia.
+    icon: i-lucide-folder-check
+  - title: Ikuti SPMB resmi
+    desc: Seleksi, pengumuman, dan daftar ulang mengikuti jadwal Dinas Pendidikan Kabupaten Majalengka.
+    icon: i-lucide-megaphone
+faq:
+  - label: Apakah ada tes membaca, menulis, atau berhitung?
+    content: Tidak ada. Calon murid kelas 1 SD tidak dites membaca, menulis, berhitung, atau tes lain. Seleksi didasarkan pada usia.
+  - label: Apakah anak harus lulusan TK?
+    content: Tidak wajib. Ijazah TK tidak termasuk syarat masuk SD.
+  - label: Kapan jadwalnya keluar?
+    content: Pemerintah daerah mengumumkan pendaftaran paling lambat minggu pertama bulan Mei. Tanggal pra-pendaftaran sekolah akan tampil di halaman ini.
+  - label: Bagaimana kalau tidak bisa mengisi formulir online?
+    content: Datang langsung ke sekolah pada jam kerja. Panitia akan membantu mengisinya.
+  - label: Mengapa sekarang namanya SPMB, bukan PPDB?
+    content: Sejak 2025 pemerintah mengganti PPDB menjadi SPMB, Sistem Penerimaan Murid Baru.
+sumber:
+  label: Permendikdasmen Nomor 3 Tahun 2025 tentang Sistem Penerimaan Murid Baru
+  to: https://id.wikisource.org/wiki/Peraturan_Menteri_Pendidikan_Dasar_dan_Menengah_Republik_Indonesia_Nomor_3_Tahun_2025

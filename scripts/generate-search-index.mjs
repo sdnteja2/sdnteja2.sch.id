@@ -234,6 +234,19 @@ export function buildSearchIndex() {
     }
   }
 
+  // SPMB
+  if (fs.existsSync('content/4.spmb.yml')) {
+    const fm = parseSimpleYaml(fs.readFileSync('content/4.spmb.yml', 'utf-8'))
+    items.push({
+      id: '/spmb',
+      title: fm.title,
+      titles: ['SPMB', 'PPDB'],
+      content: fm.description,
+      icon: 'i-lucide-user-plus',
+      level: 1
+    })
+  }
+
   // 11. Fasilitas Sekolah
   if (fs.existsSync('content/facilities.yml')) {
     const raw = fs.readFileSync('content/facilities.yml', 'utf-8')

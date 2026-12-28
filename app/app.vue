@@ -41,9 +41,8 @@ const footerColumns: FooterColumn[] = [
         target: '_blank'
       },
       {
-        label: 'PPDB Online',
-        to: 'https://ppdb.majalengkakab.go.id/',
-        target: '_blank'
+        label: 'SPMB (PPDB) SDN Teja II',
+        to: '/spmb'
       },
       {
         label: 'E-Learning',
@@ -143,6 +142,12 @@ const navItems = computed<NavigationMenuItem[]>(() => [
         to: '/data/bos'
       }
     ]
+  },
+  {
+    label: 'SPMB',
+    icon: 'i-lucide-user-plus',
+    to: '/spmb',
+    active: route.path.startsWith('/spmb')
   },
   {
     label: 'Publikasi',
