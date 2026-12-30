@@ -300,7 +300,16 @@ const navItems = computed<NavigationMenuItem[]>(() => [
 
       <template #left>
         <div class="flex flex-col sm:flex-row items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted">
-          <span>© 2025 narr07. All rights reserved.</span>
+          <span>
+            © 2025
+            <NuxtLink
+              to="https://permadi.dev"
+              target="_blank"
+              class="font-medium text-highlighted hover:text-primary transition-colors underline underline-offset-2"
+            >
+              Dinar Permadi
+            </NuxtLink>. All rights reserved.
+          </span>
           <span class="hidden sm:inline">•</span>
           <span>
             Didukung oleh
