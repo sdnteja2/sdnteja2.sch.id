@@ -160,29 +160,6 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    // 7. Video Pembelajaran
-    const db = d1Salinan(event)
-    const videoList = (db && await bacaSalinan<{ title: string, pelajaran: string, kelas: string }[]>(db, 'video', 'semua').catch(() => null))
-      ?? await queryCollection(event, 'video').all()
-    for (const item of videoList) {
-      const matchScore = scoreMatch(item.title, `${item.pelajaran} Kelas ${item.kelas}`)
-      if (matchScore > 0) {
-        results.push({
-          id: '/media/video',
-          title: item.title,
-          titles: ['Video Edukasi', `Kelas ${item.kelas}`],
-          content: `Mata Pelajaran: ${item.pelajaran}`,
-          icon: 'i-lucide-video',
-          score: matchScore,
-          level: 1
-        })
-      }
-    }
-  } catch (err) {
-    console.warn('Search video query failed:', err)
-  }
-
-  try {
     // 8. Anggaran Dana BOS
     const bosDoc = await queryCollection(event, 'bos').first()
     if (bosDoc) {

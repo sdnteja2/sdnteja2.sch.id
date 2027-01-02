@@ -136,9 +136,6 @@ function getItemIcon(item: { icon?: string, to?: unknown, prefix?: string }) {
   if (to.startsWith('/data/siswa') || item.prefix?.includes('Siswa')) {
     return 'i-lucide-users'
   }
-  if (to.startsWith('/media/video') || item.prefix?.includes('Video')) {
-    return 'i-lucide-video'
-  }
   return item.icon || 'i-lucide-file'
 }
 </script>

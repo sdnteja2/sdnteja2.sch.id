@@ -42,6 +42,13 @@ const publicationLinks = [
     icon: 'i-lucide-book-open',
     to: '/publikasi/panduan',
     badge: 'Orang Tua dan Guru'
+  },
+  {
+    title: 'Riset Pendidikan SD',
+    desc: 'Hasil penelitian tentang belajar dan mengajar di sekolah dasar, dengan tautan ke jurnalnya.',
+    icon: 'i-lucide-flask-conical',
+    to: '/publikasi/riset',
+    badge: 'Bahan Bacaan Guru'
   }
 ]
 </script>

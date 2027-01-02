@@ -14,7 +14,7 @@ var KOLOM = {
 }
 var SITUS = 'https://sdnteja2.sch.id'
 /** Lembar yang disalin ke situs; perubahan di lembar lain tidak memicu apa pun. */
-var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB', 'PROFIL GURU', 'ALUMNI', 'NILAI RAPOR', 'DANA BOS', 'VIDEO']
+var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB', 'PROFIL GURU', 'ALUMNI', 'NILAI RAPOR', 'DANA BOS', 'VIDEO', 'RISET']
 var STATUS_ADUAN = ['Baru', 'Diteruskan ke Kepala Sekolah', 'Ditangani', 'Selesai']
 
 function bukaBerkas() {
@@ -263,6 +263,20 @@ function bacaVideo() {
   }).filter(function (v) { return v && !sudah[v.idVideo] && (sudah[v.idVideo] = true) })
 }
 
+/** Hasil penelitian yang dicentang. Link yang sama hanya tampil sekali. */
+function bacaRiset() {
+  var sudah = {}
+  return bacaLembar(bukaBerkas().getSheetByName('RISET')).filter(function (b) {
+    var link = b('Link')
+    return b('Tampil di Situs') === 'TRUE' && b('Judul') && /^https:\/\/\S+$/.test(link) && !sudah[link] && (sudah[link] = true)
+  }).map(function (b) {
+    return {
+      topik: b('Topik'), judul: b('Judul'), penulis: b('Penulis'), tahun: Number(b('Tahun')),
+      jurnal: b('Jurnal'), link: b('Link'), dikutip: Number(b('Dikutip').replace(/\D/g, ''))
+    }
+  })
+}
+
 /** Hanya surat yang dicentang GENERATE dan sudah punya SLUG. */
 function bacaSurat() {
   return bacaLembar(bukaBerkas().getSheetByName('TTDE')).filter(function (b) { return b('GENERATE') === 'TRUE' && /^[\w-]{8,64}$/.test(b('SLUG')) }).map(function (b) {
@@ -285,7 +299,8 @@ function sinkron() {
       { jenis: 'alumni', kunci: 'semua', isi: bacaAlumni() },
       { jenis: 'siswa', kunci: 'semua', isi: bacaSiswa() },
       { jenis: 'bos', kunci: 'semua', isi: bacaBos() },
-      { jenis: 'video', kunci: 'semua', isi: bacaVideo() }
+      { jenis: 'video', kunci: 'semua', isi: bacaVideo() },
+      { jenis: 'riset', kunci: 'semua', isi: bacaRiset() }
     ])
     var balasan = UrlFetchApp.fetch(SITUS + '/api/sinkron', {
       method: 'post',

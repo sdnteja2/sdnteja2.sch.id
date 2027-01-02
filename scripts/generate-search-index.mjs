@@ -159,24 +159,6 @@ export function buildSearchIndex() {
     }
   }
 
-  // 7. Video Pembelajaran
-  if (fs.existsSync('content/video')) {
-    for (const f of fs.readdirSync('content/video')) {
-      const raw = fs.readFileSync(path.join('content/video', f), 'utf-8')
-      const fm = f.endsWith('.md') ? parseYamlFrontmatter(raw) : parseSimpleYaml(raw)
-      if (fm.title) {
-        items.push({
-          id: '/media/video',
-          title: fm.title,
-          titles: ['Video Edukasi', 'Kelas ' + (fm.kelas || '1')],
-          content: 'Mata Pelajaran: ' + (fm.pelajaran || ''),
-          icon: 'i-lucide-video',
-          level: 1
-        })
-      }
-    }
-  }
-
   // 8. Anggaran BOS
   if (fs.existsSync('content/3.bos.yml')) {
     const raw = fs.readFileSync('content/3.bos.yml', 'utf-8')
