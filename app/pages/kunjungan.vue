@@ -91,6 +91,7 @@ const toggleQuality = () => {
 
 // ----- Keterangan ruangan & titik info (mode Jelajah) -----
 const { data: siswa } = await useAsyncData('kunjungan-siswa', () => queryCollection('siswa').first())
+const { data: rombelTerbaru } = useSimpanan<NonNullable<typeof siswa.value>['rombels']>('/api/situs/siswa')
 const { data: kepsek } = await useAsyncData('kunjungan-kepsek', () =>
   queryCollection('guru').where('role', '=', 'Kepala Sekolah').first()
 )
@@ -99,7 +100,7 @@ const activeInfo = computed<KunjunganInfo | null>(() => {
   if (mode.value !== 'jelajah') return null
   const room = nearbyRoom.value
   if (room) {
-    const rombel = siswa.value?.rombels?.find(r => room === r.rombel || room.startsWith(`${r.rombel} `))
+    const rombel = (rombelTerbaru.value?.length ? rombelTerbaru.value : siswa.value?.rombels)?.find(r => room === r.rombel || room.startsWith(`${r.rombel} `))
     if (rombel) {
       return {
         title: room,

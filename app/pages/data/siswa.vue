@@ -83,7 +83,11 @@ const { data: page } = await useAsyncData('page-data-siswa', () =>
   queryCollection('siswa').first()
 )
 
+// Yang berlaku adalah spreadsheet sekolah (lewat D1). Isi Nuxt Content hanya untuk HTML awal dan cadangan.
+const { data: dariSpreadsheet } = useSimpanan<StudentRombel[]>('/api/situs/siswa')
+
 const studentStats = computed<StudentRombel[]>(() => {
+  if (dariSpreadsheet.value?.length) return dariSpreadsheet.value
   return page.value?.rombels?.length ? page.value.rombels : defaultStudentStats
 })
 

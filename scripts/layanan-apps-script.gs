@@ -199,6 +199,17 @@ function bacaAlumni() {
   })
 }
 
+/** Hanya angka per kelas, tanpa data murid. DATA BAGIAN menghitungnya dari MASTER; perubahan MASTER terkirim paling lama 1 jam. */
+function bacaSiswa() {
+  var romawi = ['I', 'II', 'III', 'IV', 'V', 'VI']
+  var guru = bacaGuru()
+  return bacaLembar(bukaBerkas().getSheetByName('DATA BAGIAN')).filter(function (b) { return /^KELAS [1-6]$/.test(b('KELAS')) }).map(function (b) {
+    var kelas = 'Kelas ' + romawi[b('KELAS').slice(-1) - 1]
+    var wali = guru.filter(function (g) { return g.role === 'Guru ' + kelas })[0]
+    return { rombel: kelas, male: Number(b('L')), female: Number(b('P')), total: Number(b('JML')), wali: wali ? wali.name : '-' }
+  })
+}
+
 /** Hanya surat yang dicentang GENERATE dan sudah punya SLUG. */
 function bacaSurat() {
   return bacaLembar(bukaBerkas().getSheetByName('TTDE')).filter(function (b) { return b('GENERATE') === 'TRUE' && /^[\w-]{8,64}$/.test(b('SLUG')) }).map(function (b) {
@@ -218,7 +229,8 @@ function sinkron() {
       { jenis: 'prestasi', kunci: 'semua', isi: bacaPrestasi() },
       { jenis: 'spmb', kunci: 'pengaturan', isi: bacaPengaturan() },
       { jenis: 'guru', kunci: 'semua', isi: bacaGuru() },
-      { jenis: 'alumni', kunci: 'semua', isi: bacaAlumni() }
+      { jenis: 'alumni', kunci: 'semua', isi: bacaAlumni() },
+      { jenis: 'siswa', kunci: 'semua', isi: bacaSiswa() }
     ])
     var balasan = UrlFetchApp.fetch(SITUS + '/api/sinkron', {
       method: 'post',

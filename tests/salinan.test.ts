@@ -12,7 +12,7 @@ const GURU = ['Nama', 'Jabatan', 'Kategori', 'Tugas', 'Pendidikan', 'Sertifikasi
 
 const skrip = (ttde: string[][], guru: string[][] = []) => {
   const kirim: string[] = []
-  const lembar: Record<string, unknown[][]> = { 'TTDE': [KOLOM, ...ttde], 'PRESTASI': [['Lomba', 'Tampil di Situs']], 'Pengaturan SPMB': [['2027/2028'], [''], ['']], 'PROFIL GURU': [GURU, ...guru], 'ALUMNI': [['Nama', 'Jabatan', 'Instansi', 'Angkatan', 'Kutipan', 'Link Foto', 'Tampil di Situs'], ['Pak C', 'Kades', '', '', '', '', 'TRUE'], ['Pak D', '', '', '', '', '', 'FALSE']] }
+  const lembar: Record<string, unknown[][]> = { 'TTDE': [KOLOM, ...ttde], 'PRESTASI': [['Lomba', 'Tampil di Situs']], 'Pengaturan SPMB': [['2027/2028'], [''], ['']], 'PROFIL GURU': [GURU, ...guru], 'DATA BAGIAN': [['KELAS', 'L', 'P', 'JML', '', 'USIA', 'JML'], ['KELAS 1', '13', '9', '22', '', 'UMUR 6', '4'], ['KELAS 2', '7', '10', '17', '', '', ''], ['JUMLAH', '20', '19', '39', '', '', '']], 'ALUMNI': [['Nama', 'Jabatan', 'Instansi', 'Angkatan', 'Kutipan', 'Link Foto', 'Tampil di Situs'], ['Pak C', 'Kades', '', '', '', '', 'TRUE'], ['Pak D', '', '', '', '', '', 'FALSE']] }
   const fungsi = runInNewContext(`${readFileSync('scripts/layanan-apps-script.gs', 'utf8')}\n;({ sinkron, saatDiubah })`, {
     console: { log: () => {} },
     SpreadsheetApp: { openById: () => ({ getSpreadsheetTimeZone: () => '', getSheetByName: (n: string) => {
@@ -64,6 +64,10 @@ test('profil guru: hanya yang dicentang, link selain https dibuang, foto Drive d
     ['Bu B', '', '', '', '', 'FALSE', '', '', '', '', '', 'FALSE']
   ])
   s.sinkron()
+  assert.deepEqual(JSON.parse(s.kirim[0]!).baris.find((b: { jenis: string }) => b.jenis === 'siswa').isi, [
+    { rombel: 'Kelas I', male: 13, female: 9, total: 22, wali: 'Bu A' },
+    { rombel: 'Kelas II', male: 7, female: 10, total: 17, wali: '-' }
+  ])
   assert.deepEqual(JSON.parse(s.kirim[0]!).baris.find((b: { jenis: string }) => b.jenis === 'alumni').isi.map((a: { nama: string }) => a.nama), ['Pak C'])
   assert.deepEqual(JSON.parse(s.kirim[0]!).baris.find((b: { jenis: string }) => b.jenis === 'guru').isi, [{
     name: 'Bu A', role: 'Guru Kelas I', category: 'Guru Kelas', tugas: 'T', pendidikan: 'S1', sertifikasi: true,
