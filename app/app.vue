@@ -179,6 +179,12 @@ const navItems = computed<NavigationMenuItem[]>(() => [
         to: '/publikasi/prestasi'
       },
       {
+        label: 'Riset',
+        description: 'Hasil penelitian tentang pendidikan sekolah dasar',
+        icon: 'i-lucide-flask-conical',
+        to: '/publikasi/riset'
+      },
+      {
         label: 'Panduan',
         description: 'Pedoman kurikulum dan modul pembelajaran mendalam',
         icon: 'i-lucide-book-open',

@@ -60,6 +60,13 @@ export function useSearch() {
       active: route.path.startsWith('/publikasi/kegiatan')
     },
     {
+      label: 'Riset Pendidikan SD',
+      description: 'Hasil penelitian sekolah dasar dengan tautan ke jurnalnya',
+      icon: 'i-lucide-flask-conical',
+      to: '/publikasi/riset',
+      active: route.path.startsWith('/publikasi/riset')
+    },
+    {
       label: 'Panduan Pembelajaran & Modul',
       description: 'Buku panduan guru, kurikulum, dan tuntunan bab IPAS',
       icon: 'i-lucide-book-open',

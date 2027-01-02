@@ -16,6 +16,7 @@ const contentRoutes = [
   '/layanan/nilai',
   '/layanan/privasi-jadu',
   '/publikasi/prestasi',
+  '/publikasi/riset',
   '/spmb',
   '/spmb/daftar',
   '/media',
