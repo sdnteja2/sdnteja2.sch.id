@@ -16,6 +16,20 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+  // Salinan D1 sudah ada (jadwal SPMB selalu ikut tersalin): jawabannya final. Skrip lama tidak ditanya lagi
+  // supaya surat yang centangnya dilepas tidak muncul kembali sebagai surat asli.
+  const db = d1Salinan(event)
+  if (db) {
+    try {
+      const surat = await bacaSalinan<object>(db, 'surat', slug)
+      if (surat) return { status: 'success', data: surat }
+      if (await bacaSalinan(db, 'spmb', 'pengaturan')) return { status: 'error', message: 'Data surat tidak ditemukan.' }
+    } catch (error) {
+      console.error('D1 gagal dibaca:', error)
+      return { status: 'error', message: 'Data surat belum bisa dibaca. Coba lagi sebentar lagi.' }
+    }
+  }
+
   // URL Google Apps Script Web App (diambil dari env NUXT_PUBLIC_APPS_SCRIPT_URL)
   const scriptUrl = config.public?.appsScriptUrl || process.env.NUXT_PUBLIC_APPS_SCRIPT_URL
 

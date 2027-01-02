@@ -1,6 +1,6 @@
-// Apps Script butuh 1 sampai 3 detik, jadi hasilnya disimpan 10 menit.
-// Tanpa swr supaya perubahan di spreadsheet tidak tertunda satu kunjungan; jedanya tertutup simpanan di peramban.
-export default defineCachedEventHandler(async (event) => {
-  const { prestasi } = await panggilSpreadsheet<{ prestasi: Prestasi[] }>(event, { aksi: 'prestasi' })
-  return prestasi
-}, { name: 'prestasi', getKey: () => 'semua', maxAge: 600, swr: false })
+// Dari D1; Apps Script (1 sampai 3 detik) hanya cadangan selama salinannya belum ada
+export default defineEventHandler(async (event) => {
+  const db = d1Salinan(event)
+  const salinan = db && await bacaSalinan<Prestasi[]>(db, 'prestasi', 'semua').catch(() => null)
+  return salinan ?? (await panggilSpreadsheet<{ prestasi: Prestasi[] }>(event, { aksi: 'prestasi' })).prestasi
+})

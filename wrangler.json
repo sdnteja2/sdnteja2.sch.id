@@ -8,6 +8,9 @@
 		"binding": "ASSETS"
 	},
 	"ai": { "binding": "AI" },
+	"d1_databases": [
+		{ "binding": "DATA", "database_name": "sdnteja2-data", "database_id": "11f9e743-0b2e-4c32-9819-726f6e7e6268" }
+	],
 	"ratelimits": [
 		{
 			"name": "SPMB_LIMIT",

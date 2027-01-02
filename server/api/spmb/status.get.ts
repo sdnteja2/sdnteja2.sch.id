@@ -10,7 +10,9 @@ const bacaPengaturan = defineCachedFunction(
 )
 
 export default defineEventHandler(async (event): Promise<StatusSpmb> => {
+  const db = d1Salinan(event)
+  const salinan = db && await bacaSalinan<PengaturanSpmb>(db, 'spmb', 'pengaturan').catch(() => null)
   // Bila spreadsheet tidak terjangkau, formulir dianggap tertutup
-  const pengaturan = await bacaPengaturan(event).catch(() => PENGATURAN_BAWAAN)
+  const pengaturan = salinan ?? await bacaPengaturan(event).catch(() => PENGATURAN_BAWAAN)
   return { ...pengaturan, terbuka: spmbTerbuka(pengaturan) }
 })

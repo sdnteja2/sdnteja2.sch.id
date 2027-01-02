@@ -12,6 +12,9 @@ var KOLOM = {
   '7 Kebiasaan': ['Pekan (Senin)', 'Kelas', 'No. Absen', 'Bangun Pagi', 'Beribadah', 'Berolahraga', 'Makan Sehat',
     'Gemar Belajar', 'Bermasyarakat', 'Tidur Cepat', 'Hari Terisi', 'Hari Disahkan', 'Waktu Kirim', 'Perangkat', 'Persetujuan']
 }
+var SITUS = 'https://sdnteja2.sch.id'
+/** Lembar yang disalin ke situs; perubahan di lembar lain tidak memicu apa pun. */
+var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB']
 var STATUS_ADUAN = ['Baru', 'Diteruskan ke Kepala Sekolah', 'Ditangani', 'Selesai']
 
 function bukaBerkas() {
@@ -153,6 +156,57 @@ function simpanRekap(d) {
   } finally {
     gembok.releaseLock()
   }
+}
+
+/** Hanya surat yang dicentang GENERATE dan sudah punya SLUG. */
+function bacaSurat() {
+  var isi = bukaBerkas().getSheetByName('TTDE').getDataRange().getDisplayValues()
+  var kolom = isi.shift()
+  return isi.map(function (b) {
+    return function (nama) { return b[kolom.indexOf(nama)].trim() }
+  }).filter(function (b) { return b('GENERATE') === 'TRUE' && /^[\w-]{8,64}$/.test(b('SLUG')) }).map(function (b) {
+    return { jenis: 'surat', kunci: b('SLUG'), isi: {
+      no_surat: b('NO SURAT'), perihal: b('PERIHAL'), tanggal: b('TANGGAL'),
+      penandatangan: b('PENANDATANGAN'), jabatan: b('JABATAN'), url: b('URL')
+    } }
+  })
+}
+
+/** Mengirim seluruh isi yang boleh tampil. Yang tidak ada di kiriman ini dihapus dari D1. */
+function sinkron() {
+  var gembok = LockService.getScriptLock()
+  gembok.waitLock(30000)
+  try {
+    var baris = bacaSurat().concat([
+      { jenis: 'prestasi', kunci: 'semua', isi: bacaPrestasi() },
+      { jenis: 'spmb', kunci: 'pengaturan', isi: bacaPengaturan() }
+    ])
+    var balasan = UrlFetchApp.fetch(SITUS + '/api/sinkron', {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify({ kunci: PropertiesService.getScriptProperties().getProperty('KUNCI'), baris: baris })
+    })
+    console.log(balasan.getContentText())
+  } finally {
+    gembok.releaseLock()
+  }
+}
+
+/** onEdit memberi tahu lembarnya; onChange dipakai untuk baris yang dihapus atau dipindah. */
+function saatDiubah(e) {
+  if (e.range ? LEMBAR_SITUS.indexOf(e.range.getSheet().getName()) < 0 : e.changeType === 'EDIT' || e.changeType === 'FORMAT') return
+  // Skrip surat menulis SLUG sesaat setelah kotak dicentang
+  Utilities.sleep(3000)
+  sinkron()
+}
+
+/** Jalankan sekali dari editor. Aman diulang: pemicu lama diganti. */
+function pasangPemicu() {
+  ScriptApp.getProjectTriggers().forEach(function (p) { ScriptApp.deleteTrigger(p) })
+  ScriptApp.newTrigger('saatDiubah').forSpreadsheet(ID_SPREADSHEET).onEdit().create()
+  ScriptApp.newTrigger('saatDiubah').forSpreadsheet(ID_SPREADSHEET).onChange().create()
+  ScriptApp.newTrigger('sinkron').timeBased().everyHours(1).create()
+  sinkron()
 }
 
 function simpanAduan(d) {
