@@ -1,7 +1,7 @@
-// Gerak maskot Teja, mengikuti pola Maja (majalengka.tech) dan Nuxi (nuxt.com): wajah mengejar kursor, ekspresi
+// Gerak maskot Jadu, mengikuti pola Maja (majalengka.tech) dan Nuxi (nuxt.com): wajah mengejar kursor, ekspresi
 // berpindah dengan pegas, kedip, kedipan sebelah, lirikan acak, tertidur, kaget, dan kejutan saat disentuh.
 // Tanpa Vue supaya bisa dipakai di halaman contoh maskot juga.
-export type MoodTeja = 'diam' | 'semangat' | 'berpikir' | 'menjawab' | 'senang' | 'kaget' | 'bingung' | 'gagal' | 'tidur'
+export type MoodJadu = 'diam' | 'semangat' | 'berpikir' | 'menjawab' | 'senang' | 'kaget' | 'bingung' | 'gagal' | 'tidur'
 
 type Langkah = [x: number, y: number, naik: number, putar: number, ms: number]
 const JOGET: Langkah[] = [[1.1, 0.86, 0, 0, 90], [0.9, 1.13, -24, 12, 150], [1.1, 0.88, 0, 0, 100], [0.9, 1.13, -24, -12, 150], [1.1, 0.88, 0, 0, 100], [0.92, 1.1, -18, 8, 140], [1.06, 0.93, 0, 0, 90]]
@@ -15,12 +15,12 @@ const GERAKAN = {
   joget: JOGET
 } satisfies Record<string, Langkah[]>
 
-const MATA: Record<MoodTeja, [kiri: number, kanan: number]> = {
+const MATA: Record<MoodJadu, [kiri: number, kanan: number]> = {
   diam: [1, 1], semangat: [1.14, 1.14], berpikir: [0.62, 0.9], menjawab: [1, 1], senang: [0, 0], kaget: [1.26, 1.26], bingung: [1.12, 0.6], gagal: [0, 0], tidur: [0, 0]
 }
-const ARAH: Partial<Record<MoodTeja, [number, number]>> = { berpikir: [9, -11], semangat: [0, -5], kaget: [0, -6], gagal: [0, 10], tidur: [0, 10], bingung: [-8, -5] }
+const ARAH: Partial<Record<MoodJadu, [number, number]>> = { berpikir: [9, -11], semangat: [0, -5], kaget: [0, -6], gagal: [0, 10], tidur: [0, 10], bingung: [-8, -5] }
 
-export const hidupkanTeja = (svg: SVGSVGElement, moodLuar: () => MoodTeja | undefined) => {
+export const hidupkanJadu = (svg: SVGSVGElement, moodLuar: () => MoodJadu | undefined) => {
   const ambil = <T extends Element>(pilih: string) => svg.querySelector(pilih) as unknown as T & ElementCSSInlineStyle
   const aksi = ambil<SVGGElement>('.aksi')
   const muka = ambil('.muka')
@@ -44,7 +44,7 @@ export const hidupkanTeja = (svg: SVGSVGElement, moodLuar: () => MoodTeja | unde
   }
   const acak = (dari: number, sampai: number) => dari + Math.random() * (sampai - dari)
 
-  let sendiri: MoodTeja = 'diam'
+  let sendiri: MoodJadu = 'diam'
   let diatas = false
   let sibuk = false
   let kedip = false
@@ -52,9 +52,9 @@ export const hidupkanTeja = (svg: SVGSVGElement, moodLuar: () => MoodTeja | unde
   let tuju = { x: 0, y: 0 }
   const kini = { x: 0, y: 0 }
   const ayun = { sudut: 0, laju: 0 }
-  let lama: MoodTeja | undefined
+  let lama: MoodJadu | undefined
 
-  const mood = (): MoodTeja => moodLuar() ?? (sendiri === 'diam' && diatas ? 'semangat' : sendiri)
+  const mood = (): MoodJadu => moodLuar() ?? (sendiri === 'diam' && diatas ? 'semangat' : sendiri)
 
   const gerak = async (nama: keyof typeof GERAKAN, kepak = false) => {
     if (sibuk) return
@@ -75,7 +75,7 @@ export const hidupkanTeja = (svg: SVGSVGElement, moodLuar: () => MoodTeja | unde
     sibuk = false
   }
 
-  const ganti = (m: MoodTeja, ms?: number) => {
+  const ganti = (m: MoodJadu, ms?: number) => {
     sendiri = m
     if (ms) {
       nanti(() => {
@@ -148,7 +148,7 @@ export const hidupkanTeja = (svg: SVGSVGElement, moodLuar: () => MoodTeja | unde
     tundaTidur()
   }, { passive: true, signal: pengatur.signal })
 
-  // Saat orang mengetik, Teja melihat ke kolomnya
+  // Saat orang mengetik, Jadu melihat ke kolomnya
   window.addEventListener('input', (e) => {
     const k = (e.target as Element | null)?.getBoundingClientRect?.()
     if (!k) return

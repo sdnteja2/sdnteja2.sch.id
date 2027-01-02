@@ -1,52 +1,31 @@
 <script setup lang="ts">
 useSeoMeta({
-  title: 'Panduan Pembelajaran & Kurikulum',
+  title: 'Panduan Sekolah',
   description:
-    'Pusat referensi dan panduan mata pelajaran, pembelajaran mendalam, serta panduan kurikulum resmi bagi pendidik SD Negeri Teja II.',
-  ogTitle: 'Panduan Pembelajaran & Kurikulum | SDN Teja II',
+    'Panduan untuk orang tua, warga, dan guru SD Negeri Teja II: layanan sekolah, kokurikuler, asesmen, menulis, dan IPAS.',
+  ogTitle: 'Panduan Sekolah | SDN Teja II',
   ogDescription:
-    'Pusat referensi dan panduan mata pelajaran, pembelajaran mendalam, serta panduan kurikulum resmi bagi pendidik SD Negeri Teja II.'
+    'Panduan untuk orang tua, warga, dan guru SD Negeri Teja II: layanan sekolah, kokurikuler, asesmen, menulis, dan IPAS.'
 })
 
 defineOgImage('Sekolah', {
   page: 'Panduan',
-  title: 'Panduan Pembelajaran & Kurikulum',
+  title: 'Panduan Sekolah',
   description:
-    'Pusat referensi, panduan kurikulum, dan pembelajaran mendalam bagi pendidik SD Negeri Teja II Rajagaluh.'
+    'Panduan untuk orang tua, warga, dan guru SD Negeri Teja II.'
 })
 
-interface GuideItem {
-  id: string
-  title: string
-  subtitle: string
-  description: string
-  fase: string
-  chaptersCount: number
-  totalReadTime: string
-  publisher: string
-  year: string
-  icon: string
-  to: string
-  badgeColor?: 'primary' | 'secondary' | 'success' | 'info' | 'warning'
-}
+const { data: bab } = await useAsyncData('panduan-bab', () => queryCollection('panduan').select('guide', 'readTime').all(), { default: () => [] })
 
-const guidesList: GuideItem[] = [
-  {
-    id: 'ipas',
-    title: 'Panduan Mata Pelajaran IPAS',
-    subtitle: 'Ilmu Pengetahuan Alam dan Sosial',
-    description:
-      'Pedoman resmi implementasi pembelajaran mendalam (mindful, meaningful, joyful), pemetaan materi esensial, alur tujuan pembelajaran, dan asesmen autentik Fase B dan C.',
-    fase: 'Fase B & C (Kelas 3 - 6 SD)',
-    chaptersCount: 5,
-    totalReadTime: '43 Menit',
-    publisher: 'BSKAP Kemendikdasmen RI',
-    year: '2025',
-    icon: 'i-lucide-atom',
-    to: '/publikasi/panduan/ipas',
-    badgeColor: 'primary'
+const guidesList = computed(() => PANDUAN.map((p) => {
+  const milik = bab.value.filter(b => b.guide === p.id)
+  return {
+    ...p,
+    to: `/publikasi/panduan/${p.id}`,
+    chaptersCount: milik.length,
+    totalReadTime: `${milik.reduce((n, b) => n + (parseInt(b.readTime ?? '') || 0), 0)} Menit`
   }
-]
+}))
 </script>
 
 <template>
@@ -75,10 +54,10 @@ const guidesList: GuideItem[] = [
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-highlighted">
-              Panduan Pembelajaran & Kurikulum
+              Panduan Sekolah
             </h1>
             <p class="text-muted text-base sm:text-lg mt-1 max-w-2xl">
-              Koleksi panduan instruksional resmi, terjemahan Capaian Pembelajaran, dan perangkat ajar berbasis pembelajaran mendalam bagi guru sekolah dasar.
+              Untuk orang tua, warga, dan guru. Panduan guru diringkas dari dokumen resmi Kementerian Pendidikan Dasar dan Menengah.
             </p>
           </div>
 
@@ -88,7 +67,7 @@ const guidesList: GuideItem[] = [
             size="md"
             class="self-start md:self-auto"
           >
-            Total: {{ guidesList.length }} Panduan Resmi
+            Total: {{ guidesList.length }} Panduan
           </UBadge>
         </div>
       </div>
@@ -138,7 +117,7 @@ const guidesList: GuideItem[] = [
                 size="xs"
                 icon="i-lucide-book-copy"
               >
-                {{ guide.chaptersCount }} Bab Materi
+                {{ guide.chaptersCount }} Bab
               </UBadge>
             </div>
 
@@ -167,7 +146,7 @@ const guidesList: GuideItem[] = [
           <div class="pt-4">
             <UButton
               :to="guide.to"
-              label="Pelajari Panduan & Buka Bab"
+              label="Baca Panduan"
               icon="i-lucide-book-open"
               trailing-icon="i-lucide-arrow-right"
               color="primary"
@@ -178,26 +157,6 @@ const guidesList: GuideItem[] = [
           </div>
         </UCard>
       </div>
-
-      <!-- Info Box Notice -->
-      <UCard class="border-dashed border-default bg-elevated/30 p-5 rounded-2xl">
-        <div class="flex items-start gap-3.5">
-          <div class="size-8 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0 mt-0.5">
-            <UIcon
-              name="i-lucide-sparkles"
-              class="size-4"
-            />
-          </div>
-          <div class="space-y-1">
-            <h2 class="text-sm font-bold text-highlighted">
-              Pemanfaatan Panduan di Satuan Pendidikan
-            </h2>
-            <p class="text-xs text-muted leading-relaxed">
-              Panduan pembelajaran ini disusun untuk mendampingi pendidik SDN Teja II dalam merancang kegiatan belajar yang berpusat pada murid, mengembangkan modul ajar terpadu, dan mengintegrasikan 3 isu prioritas: perubahan iklim, literasi finansial, dan kesehatan fisik-mental.
-            </p>
-          </div>
-        </div>
-      </UCard>
     </UContainer>
   </div>
 </template>

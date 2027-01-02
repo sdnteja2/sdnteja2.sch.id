@@ -256,7 +256,7 @@ const navItems = computed<NavigationMenuItem[]>(() => [
           />
         </UTooltip>
 
-        <TejaTombol />
+        <JaduTombol />
 
         <UColorModeButton />
 
@@ -286,7 +286,7 @@ const navItems = computed<NavigationMenuItem[]>(() => [
     <LazySearch />
 
     <ClientOnly>
-      <TejaPanel />
+      <JaduPanel />
     </ClientOnly>
 
     <USeparator />

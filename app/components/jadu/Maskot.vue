@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// Maskot Teja. Tanpa `mood` ia mengatur ekspresinya sendiri; geraknya di app/utils/gerakTeja.ts
-const props = defineProps<{ mood?: MoodTeja }>()
+// Maskot Jadu. Tanpa `mood` ia mengatur ekspresinya sendiri; geraknya di app/utils/gerakJadu.ts
+const props = defineProps<{ mood?: MoodJadu }>()
 
 const svg = useTemplateRef<SVGSVGElement>('svg')
 let matikan: (() => void) | undefined
 
 onMounted(() => {
-  if (svg.value && !matchMedia('(prefers-reduced-motion: reduce)').matches) matikan = hidupkanTeja(svg.value, () => props.mood)
+  if (svg.value && !matchMedia('(prefers-reduced-motion: reduce)').matches) matikan = hidupkanJadu(svg.value, () => props.mood)
 })
 onBeforeUnmount(() => matikan?.())
 </script>
@@ -14,7 +14,7 @@ onBeforeUnmount(() => matikan?.())
 <template>
   <svg
     ref="svg"
-    class="teja"
+    class="jadu"
     viewBox="0 0 240 240"
     :data-mood="mood ?? 'diam'"
     aria-hidden="true"
@@ -158,9 +158,9 @@ onBeforeUnmount(() => matikan?.())
 </template>
 
 <style scoped>
-.teja { --merah: #ee2a24; --emas: #ffbf1f; display: block; overflow: visible; }
-.dark .teja { --merah: #ff4d45; --emas: #ffcc4a; }
-.teja * { transform-box: view-box; }
+.jadu { --merah: #ee2a24; --emas: #ffbf1f; display: block; overflow: visible; }
+.dark .jadu { --merah: #ff4d45; --emas: #ffcc4a; }
+.jadu * { transform-box: view-box; }
 .badan, .aksi, .condong { transform-origin: 120px 216px; }
 .jambul { transform-origin: 120px 70px; }
 .sayap { transform-origin: 58px 150px; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }

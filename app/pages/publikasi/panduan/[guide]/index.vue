@@ -10,40 +10,9 @@ const { data: chapters } = await useAsyncData(`panduan-chapters-${guideKey.value
   return items.sort((a, b) => (Number(a.chapter) || 0) - (Number(b.chapter) || 0))
 }, { default: () => [] })
 
-const guideInfo = computed(() => {
-  if (guideKey.value === 'ipas') {
-    return {
-      title: 'Panduan Mata Pelajaran IPAS',
-      subtitle: 'Ilmu Pengetahuan Alam dan Sosial',
-      fase: 'Fase B & C (Kelas 3 - 6 SD)',
-      publisher: 'Badan Standar, Kurikulum, dan Asesmen Pendidikan (BSKAP)',
-      ministry: 'Kementerian Pendidikan Dasar dan Menengah RI',
-      year: '2025',
-      description:
-        'Dokumen acuan resmi untuk membantu pendidik dalam menerjemahkan Capaian Pembelajaran IPAS ke dalam pembelajaran di kelas dengan pendekatan Pembelajaran Mendalam (Deep Learning). Panduan ini memuat rasional, pemetaan materi esensial, contoh alur tujuan pembelajaran, dan modul ajar terpadu.',
-      icon: 'i-lucide-atom',
-      team: [
-        { role: 'Pengarah', name: 'Prof. Dr. Toni Toharudin, S.Si., M.Sc.' },
-        { role: 'Penanggung Jawab', name: 'Dr. Laksmi Dewi, M.Pd.' },
-        { role: 'Penyusun Utama', name: 'Dr. Cucun Sutinah, M.Pd., Rizal Listyo Mahardhika, S.Pd., Dwi Kartini, M.Pd.' }
-      ]
-    }
-  }
-
-  // Fallback
-  const first = chapters.value?.[0]
-  return {
-    title: first?.guideTitle || 'Panduan Pembelajaran',
-    subtitle: 'Panduan Kurikulum & Mata Pelajaran',
-    fase: first?.fase || 'Sekolah Dasar',
-    publisher: 'BSKAP Kemendikdasmen RI',
-    ministry: 'Kementerian Pendidikan Dasar dan Menengah RI',
-    year: '2025',
-    description: first?.description || 'Panduan pembelajaran resmi bagi pendidik sekolah dasar.',
-    icon: 'i-lucide-book-open',
-    team: []
-  }
-})
+const info = PANDUAN.find(p => p.id === guideKey.value)
+if (!info) throw createError({ statusCode: 404, statusMessage: 'Panduan tidak ditemukan', fatal: true })
+const guideInfo = computed(() => info)
 
 useSeoMeta({
   title: guideInfo.value.title,
@@ -143,10 +112,10 @@ defineOgImage('Sekolah', {
             </div>
             <div class="min-w-0">
               <p class="text-xs text-muted">
-                Jumlah Bab Materi
+                Jumlah Bab
               </p>
               <p class="text-lg font-bold text-highlighted truncate">
-                {{ chapters.length }} Bab Tersedia
+                {{ chapters.length }} Bab
               </p>
             </div>
           </div>
@@ -162,10 +131,10 @@ defineOgImage('Sekolah', {
             </div>
             <div class="min-w-0">
               <p class="text-xs text-muted">
-                Penerbit Resmi
+                Sumber
               </p>
               <p class="text-lg font-bold text-highlighted truncate">
-                BSKAP Kemendikdasmen
+                {{ guideInfo.publisher }}
               </p>
             </div>
           </div>
@@ -175,16 +144,16 @@ defineOgImage('Sekolah', {
           <div class="flex items-center gap-3">
             <div class="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <UIcon
-                name="i-lucide-sparkles"
+                name="i-lucide-users"
                 class="size-5"
               />
             </div>
             <div class="min-w-0">
               <p class="text-xs text-muted">
-                Pendekatan Utama
+                Untuk Siapa
               </p>
               <p class="text-lg font-bold text-highlighted truncate">
-                Deep Learning
+                {{ guideInfo.pembaca }}
               </p>
             </div>
           </div>
@@ -199,7 +168,7 @@ defineOgImage('Sekolah', {
               name="i-lucide-book-open"
               class="size-6 text-primary"
             />
-            Daftar Tuntunan & Bab Pembelajaran
+            Daftar Bab
           </h2>
           <span class="text-xs text-muted hidden sm:inline">Klik bab untuk membaca</span>
         </div>
@@ -250,41 +219,16 @@ defineOgImage('Sekolah', {
       </div>
 
       <!-- Legal & Credit Info -->
-      <UCard variant="subtle">
+      <UCard
+        v-if="guideInfo.team.length"
+        variant="subtle"
+      >
         <h3 class="text-sm font-bold text-highlighted uppercase tracking-wide mb-4">
-          Informasi Penerbitan & Tim Pengembang
+          Tim Pengembang
         </h3>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs pb-4 border-b border-default/60">
-          <div>
-            <p class="font-semibold text-highlighted mb-0.5">
-              Penerbit
-            </p>
-            <p class="text-muted">
-              {{ guideInfo.publisher }}
-            </p>
-          </div>
-          <div>
-            <p class="font-semibold text-highlighted mb-0.5">
-              Kementerian
-            </p>
-            <p class="text-muted">
-              {{ guideInfo.ministry }}
-            </p>
-          </div>
-          <div>
-            <p class="font-semibold text-highlighted mb-0.5">
-              Tahun Terbit
-            </p>
-            <p class="text-muted">
-              {{ guideInfo.year }} (Edisi Revisi)
-            </p>
-          </div>
-        </div>
-
         <div
-          v-if="guideInfo.team.length"
-          class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs pt-4"
+          class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs"
         >
           <div
             v-for="member in guideInfo.team"
