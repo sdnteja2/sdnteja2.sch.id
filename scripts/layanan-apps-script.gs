@@ -14,7 +14,7 @@ var KOLOM = {
 }
 var SITUS = 'https://sdnteja2.sch.id'
 /** Lembar yang disalin ke situs; perubahan di lembar lain tidak memicu apa pun. */
-var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB', 'PROFIL GURU', 'ALUMNI']
+var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB', 'PROFIL GURU', 'ALUMNI', 'NILAI RAPOR']
 var STATUS_ADUAN = ['Baru', 'Diteruskan ke Kepala Sekolah', 'Ditangani', 'Selesai']
 
 function bukaBerkas() {
@@ -210,6 +210,29 @@ function bacaSiswa() {
   })
 }
 
+/**
+ * NILAI RAPOR ditempel utuh dari ekspor NILAPOR: Tampil, Semester, Kelas, NISN, Nama, Peringkat,
+ * Jumlah Siswa, lalu satu kolom per mapel.
+ * Nilai hanya terkirim bila Tampil = TRUE dan muridnya masih ada di MASTER
+ * (NISN dan tanggal lahirnya menjadi kunci pembuka).
+ */
+function bacaNilai() {
+  var isi = bukaBerkas().getSheetByName('NILAI RAPOR').getDataRange().getDisplayValues()
+  var mapel = isi.shift().slice(7)
+  var rapor = {}
+  isi.forEach(function (b) {
+    if (b[0] !== 'TRUE' || !b[3]) return
+    (rapor[b[3]] = rapor[b[3]] || []).unshift({ semester: b[1], kelas: b[2], peringkat: b[5], siswa: b[6], mapel: mapel.map(function (nama, i) {
+      return { nama: nama, nilai: b[i + 7] }
+    }).filter(function (m) { return m.nama && m.nilai }) })
+  })
+  return bacaLembar(bukaBerkas().getSheetByName('MASTER')).filter(function (b) {
+    return rapor[b('NISN')] && /^\d{10}$/.test(b('NISN')) && /^\d{4}-\d{2}-\d{2}$/.test(b('TGL LHR'))
+  }).map(function (b) {
+    return { jenis: 'nilai', kunci: b('NISN'), isi: { nama: b('Nama'), lahir: b('TGL LHR'), rapor: rapor[b('NISN')] } }
+  })
+}
+
 /** Hanya surat yang dicentang GENERATE dan sudah punya SLUG. */
 function bacaSurat() {
   return bacaLembar(bukaBerkas().getSheetByName('TTDE')).filter(function (b) { return b('GENERATE') === 'TRUE' && /^[\w-]{8,64}$/.test(b('SLUG')) }).map(function (b) {
@@ -225,7 +248,7 @@ function sinkron() {
   var gembok = LockService.getScriptLock()
   gembok.waitLock(30000)
   try {
-    var baris = bacaSurat().concat([
+    var baris = bacaSurat().concat(bacaNilai(), [
       { jenis: 'prestasi', kunci: 'semua', isi: bacaPrestasi() },
       { jenis: 'spmb', kunci: 'pengaturan', isi: bacaPengaturan() },
       { jenis: 'guru', kunci: 'semua', isi: bacaGuru() },
