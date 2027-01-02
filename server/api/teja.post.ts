@@ -2,7 +2,8 @@ import { z } from 'zod'
 
 // Gemma 4 di Workers AI: percakapan tidak disimpan penyedia, 10.000 neuron per hari gratis (kira-kira 200 pertanyaan)
 const MODEL = '@cf/google/gemma-4-26b-a4b-it'
-const JATAH_ORANG = 30
+// Per alamat IP. Satu WiFi sekolah atau operator seluler bisa dipakai banyak orang, jadi jangan terlalu kecil
+const JATAH_ORANG = 100
 const JATAH_SITUS = 200
 
 interface EnvTeja {
