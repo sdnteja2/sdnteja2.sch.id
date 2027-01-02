@@ -23,14 +23,6 @@ const createLinkSchema = () =>
     variant: variantEnum.optional()
   })
 
-const createImageSchema = () =>
-  z.object({
-    src: property(z.string().nonempty()).editor({ input: 'media' }),
-    alt: z.string().optional(),
-    loading: z.enum(['lazy', 'eager']).optional(),
-    srcset: z.string().optional()
-  })
-
 const createHighlightItemSchema = () =>
   z.object({
     icon: property(z.string().nonempty()).editor({ input: 'icon' }),
@@ -138,14 +130,7 @@ export const collections = {
         title_highlight: z.string().optional(),
         description: property(z.string().nonempty()).editor({ input: 'textarea' }),
         links: z.array(createLinkSchema()),
-        highlights: z.array(createHighlightItemSchema()).optional(),
-        image: createImageSchema().optional(),
-        mascot: z.object({
-          src: property(z.string().nonempty()).editor({ input: 'media' }),
-          alt: z.string().optional(),
-          title: z.string().optional(),
-          description: z.string().optional()
-        }).optional()
+        highlights: z.array(createHighlightItemSchema()).optional()
       }),
       profile: z.object({
         headline: z.string().optional(),
