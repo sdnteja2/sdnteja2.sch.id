@@ -7,7 +7,10 @@ var ID_SPREADSHEET = 'GANTI_DENGAN_ID_SPREADSHEET'
 var KOLOM = {
   Pendaftar: ['Nomor', 'Tahun Ajaran', 'Waktu Daftar', 'Nama Anak', 'L/P', 'Tanggal Lahir', 'Usia 1 Juli', 'Jalur',
     'Asal TK', 'Orang Tua/Wali', 'Hubungan', 'WhatsApp', 'Alamat', 'Persetujuan'],
-  Aduan: ['Nomor', 'Waktu', 'Jenis', 'Pengirim', 'Isi', 'Nama', 'WhatsApp', 'Status', 'Tindak Lanjut']
+  Aduan: ['Nomor', 'Waktu', 'Jenis', 'Pengirim', 'Isi', 'Nama', 'WhatsApp', 'Status', 'Tindak Lanjut'],
+  'Kode Kelas': ['Kelas', 'Kode'],
+  '7 Kebiasaan': ['Pekan (Senin)', 'Kelas', 'No. Absen', 'Bangun Pagi', 'Beribadah', 'Berolahraga', 'Makan Sehat',
+    'Gemar Belajar', 'Bermasyarakat', 'Tidur Cepat', 'Hari Terisi', 'Hari Disahkan', 'Waktu Kirim', 'Perangkat', 'Persetujuan']
 }
 var STATUS_ADUAN = ['Baru', 'Diteruskan ke Kepala Sekolah', 'Ditangani', 'Selesai']
 
@@ -50,6 +53,7 @@ function doPost(e) {
     else if (isi.aksi === 'status') hasil = Object.assign({ ok: true }, bacaPengaturan())
     else if (isi.aksi === 'daftar') hasil = daftar(isi.data)
     else if (isi.aksi === 'prestasi') hasil = { ok: true, prestasi: bacaPrestasi() }
+    else if (isi.aksi === 'rekap') hasil = simpanRekap(isi.data)
     else if (isi.aksi === 'aduan') hasil = simpanAduan(isi.data)
     else hasil = { ok: false, kode: 'aksi' }
   } catch (galat) {
@@ -125,6 +129,30 @@ function bacaPrestasi() {
       foto: String(b('Link Foto')), peserta: b('Nama Boleh Tampil') === true ? String(b('Peserta')) : ''
     }
   }).sort(function (a, b) { return b.tahun - a.tahun })
+}
+
+/** Rekap mingguan 7 kebiasaan. Dikirim ulang dari HP yang sama berarti memperbarui; dari HP lain menjadi baris baru supaya guru melihatnya. */
+function simpanRekap(d) {
+  var gembok = LockService.getScriptLock()
+  gembok.waitLock(15000)
+  try {
+    var berkas = bukaBerkas()
+    var kelas = berkas.getSheetByName('Kode Kelas').getDataRange().getDisplayValues().slice(1)
+      .filter(function (b) { return b[0] && b[1].trim().toUpperCase() === d.kode })[0]
+    if (!kelas) return { ok: false, kode: 'kelas' }
+    var lembar = berkas.getSheetByName('7 Kebiasaan')
+    var isi = ['\'' + d.pekan, '\'' + kelas[0], d.absen].concat(d.kebiasaan, [d.terisi, d.sah,
+      '\'' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm'), '\'' + d.perangkat, 'Disetujui orang tua di aplikasi'])
+    var lama = lembar.getDataRange().getDisplayValues().findIndex(function (b) {
+      return b[0] === d.pekan && b[1] === kelas[0] && b[2] === String(d.absen) && b[13] === d.perangkat
+    })
+    if (lama > 0) lembar.getRange(lama + 1, 1, 1, isi.length).setValues([isi])
+    else lembar.appendRow(isi)
+    SpreadsheetApp.flush()
+    return { ok: true, kelas: kelas[0] }
+  } finally {
+    gembok.releaseLock()
+  }
 }
 
 function simpanAduan(d) {

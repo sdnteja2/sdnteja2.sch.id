@@ -12,7 +12,7 @@ export const batasiFormulir = async (event: H3Event) => {
 }
 
 /** Memanggil Apps Script milik spreadsheet sekolah (scripts/layanan-apps-script.gs). */
-export const panggilSpreadsheet = async <T>(event: H3Event, isi: { aksi: 'status' | 'daftar' | 'aduan' | 'prestasi', data?: unknown }) => {
+export const panggilSpreadsheet = async <T>(event: H3Event, isi: { aksi: 'status' | 'daftar' | 'aduan' | 'prestasi' | 'rekap', data?: unknown }) => {
   const { url, kunci } = useRuntimeConfig(event).spmb
   if (!url || !kunci) throw createError({ statusCode: 503, statusMessage: 'Formulir belum aktif. Silakan hubungi sekolah langsung' })
 
@@ -22,6 +22,9 @@ export const panggilSpreadsheet = async <T>(event: H3Event, isi: { aksi: 'status
   if (balasan?.ok) return balasan
   if (balasan?.ok === false && balasan.kode === 'tutup') {
     throw createError({ statusCode: 403, statusMessage: 'Formulir SPMB sedang ditutup' })
+  }
+  if (balasan?.ok === false && balasan.kode === 'kelas') {
+    throw createError({ statusCode: 403, statusMessage: 'Kode kelas tidak dikenal. Tanyakan kepada guru kelas' })
   }
   console.error('Spreadsheet sekolah gagal:', balasan?.ok === false ? balasan.kode : 'tidak ada balasan yang dikenali')
   throw createError({ statusCode: 502, statusMessage: 'Data belum tersimpan. Coba lagi sebentar lagi atau hubungi sekolah' })
