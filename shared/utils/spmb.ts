@@ -3,6 +3,9 @@ import { z } from 'zod'
 export const JALUR_SPMB = ['Domisili', 'Afirmasi', 'Mutasi'] as const
 export const HUBUNGAN_WALI = ['Ayah', 'Ibu', 'Wali'] as const
 
+/** Ikut disimpan di spreadsheet sebagai bukti persetujuan (PP 33/2026 Pasal 36 dan 38) */
+export const PERSETUJUAN_SPMB = 'Saya orang tua/wali anak ini dan menyetujui data di atas dipakai sekolah untuk keperluan SPMB.'
+
 export interface PengaturanSpmb {
   /** Tahun ajaran, mis. "2027/2028" */
   tahun: string

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { rapikanWa, skemaPendaftaran, spmbTerbuka, umurPada1Juli } from '../shared/utils/spmb'
+import { PERSETUJUAN_SPMB, rapikanWa, skemaPendaftaran, spmbTerbuka, umurPada1Juli } from '../shared/utils/spmb'
 
 const contoh = {
   nama: '  Anak   Contoh ', jenisKelamin: 'L', tanggalLahir: '2020-07-01', jalur: 'Domisili', namaWali: '=1+1',
@@ -42,8 +42,9 @@ test('Apps Script: kunci, jadwal, data ganda, nomor, dan teks aman', () => {
     console,
     SpreadsheetApp: {
       flush: () => {},
-      getActiveSpreadsheet: () => ({
-        getSheetByName: (n: string) => n === 'Pengaturan'
+      openById: () => ({
+        getSpreadsheetTimeZone: () => 'Asia/Jakarta',
+        getSheetByName: (n: string) => n === 'Pengaturan SPMB'
           ? { getRange: () => ({ getValues: () => atur }) }
           : { getDataRange: () => ({ getDisplayValues: () => baris.map(b => b.map(v => v.replace(/^'/, ''))) }), appendRow: (b: string[]) => baris.push(b) }
       })
@@ -53,9 +54,9 @@ test('Apps Script: kunci, jadwal, data ganda, nomor, dan teks aman', () => {
     Utilities: { formatDate: (d: Date, _z: string, pola: string) => new Date(d.getTime() + 7 * 3600_000).toISOString().replace('T', ' ').slice(0, pola.length) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (v: string) => ({ setMimeType: () => v }) }
   }
-  const skrip = runInNewContext(`${readFileSync('scripts/spmb-apps-script.gs', 'utf8')}\n;({ doPost })`, layanan)
+  const skrip = runInNewContext(`${readFileSync('scripts/layanan-apps-script.gs', 'utf8')}\n;({ doPost })`, layanan)
   const kirim = (isi: object) => JSON.parse(skrip.doPost({ postData: { contents: JSON.stringify(isi) } }))
-  const data = skemaPendaftaran.parse(contoh)
+  const data = { ...skemaPendaftaran.parse(contoh), persetujuan: PERSETUJUAN_SPMB }
 
   assert.deepEqual(kirim({ kunci: 'salah', aksi: 'status' }), { ok: false, kode: 'kunci' })
   assert.deepEqual(kirim({ kunci: 'k', aksi: 'daftar', data }), { ok: false, kode: 'tutup' })
@@ -68,6 +69,7 @@ test('Apps Script: kunci, jadwal, data ganda, nomor, dan teks aman', () => {
   assert.equal(baris[1]?.[9], '\'=1+1')
   assert.equal(baris[1]?.[11], '\'081234567890')
   assert.equal(baris[1]?.[6], '\'7 tahun 0 bulan')
+  assert.equal(baris[1]?.[13], `'${PERSETUJUAN_SPMB}`)
   baris.pop()
   assert.equal(kirim({ kunci: 'k', aksi: 'daftar', data }).nomor, 'SPMB-2027-0002')
 })
