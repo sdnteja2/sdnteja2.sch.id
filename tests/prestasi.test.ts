@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
+import { daftarPeserta } from '../shared/utils/prestasi'
 
 test('Apps Script prestasi: hanya yang dicentang, nama tersembunyi tanpa izin', () => {
   const kolom = ['Tahun', 'Lomba', 'Bidang', 'Tingkat', 'Peringkat', 'Jenis', 'Peserta', 'Penyelenggara', 'Link Foto', 'Tampil di Situs', 'Nama Boleh Tampil']
@@ -23,4 +24,9 @@ test('Apps Script prestasi: hanya yang dicentang, nama tersembunyi tanpa izin', 
   assert.deepEqual(prestasi.map((p: { lomba: string }) => p.lomba), ['Voli', 'Puisi'])
   assert.equal(prestasi[1].peserta, 'ANAK A')
   assert.equal(teks.includes('ANAK B') || teks.includes('ANAK C'), false)
+})
+
+test('nama peserta dipisah dan tidak kapital semua', () => {
+  assert.deepEqual(daftarPeserta('ANAK SATU,  M. ABDUL-AZIZ, nu\'man ,'), ['Anak Satu', 'M. Abdul-Aziz', 'Nu\'man'])
+  assert.deepEqual(daftarPeserta(''), [])
 })
