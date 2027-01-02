@@ -32,8 +32,10 @@ const { data: rawVideos } = await useAsyncData('video-pembelajaran', async () =>
   }
 })
 
+const { data: dariSpreadsheet } = useSimpanan<VideoItem[]>('/api/situs/video')
+
 const videos = computed<VideoItem[]>(() => {
-  return ((rawVideos.value || []) as VideoItem[]).sort((a, b) => {
+  return [...(dariSpreadsheet.value ?? rawVideos.value ?? []) as VideoItem[]].sort((a, b) => {
     if (a.kelas !== b.kelas) {
       return Number(a.kelas) - Number(b.kelas)
     }
@@ -229,7 +231,7 @@ const onPageChange = (page: number) => {
       >
         <UCard
           v-for="item in paginatedVideos"
-          :key="item.idVideo"
+          :key="`${item.kelas}-${item.pelajaran}-${item.idVideo}`"
           class="group hover:border-primary/50 transition-all flex flex-col justify-between overflow-hidden"
           :ui="{ body: 'p-0 sm:p-0 flex flex-col h-full' }"
         >

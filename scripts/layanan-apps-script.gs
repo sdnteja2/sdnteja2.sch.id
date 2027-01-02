@@ -14,7 +14,7 @@ var KOLOM = {
 }
 var SITUS = 'https://sdnteja2.sch.id'
 /** Lembar yang disalin ke situs; perubahan di lembar lain tidak memicu apa pun. */
-var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB', 'PROFIL GURU', 'ALUMNI', 'NILAI RAPOR', 'DANA BOS']
+var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB', 'PROFIL GURU', 'ALUMNI', 'NILAI RAPOR', 'DANA BOS', 'VIDEO']
 var STATUS_ADUAN = ['Baru', 'Diteruskan ke Kepala Sekolah', 'Ditangani', 'Selesai']
 
 function bukaBerkas() {
@@ -252,6 +252,17 @@ function bacaBos() {
   return Object.keys(tahun).sort().reverse().map(function (t) { return tahun[t] })
 }
 
+/** Video pelajaran yang dicentang. Link YouTube bentuk apa pun diterima; yang bukan YouTube dilewati. Video yang sama hanya tampil sekali: baris teratas yang dipakai. */
+function bacaVideo() {
+  var sudah = {}
+  return bacaLembar(bukaBerkas().getSheetByName('VIDEO')).map(function (b) {
+    var id = b('Link').match(/^https:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/)
+    return b('Tampil di Situs') === 'TRUE' && /^[1-6]$/.test(b('Kelas')) && b('Pelajaran') && b('Judul') && id ? {
+      title: b('Judul'), idVideo: id[1], link: 'https://www.youtube.com/watch?v=' + id[1], kelas: b('Kelas'), pelajaran: b('Pelajaran')
+    } : null
+  }).filter(function (v) { return v && !sudah[v.idVideo] && (sudah[v.idVideo] = true) })
+}
+
 /** Hanya surat yang dicentang GENERATE dan sudah punya SLUG. */
 function bacaSurat() {
   return bacaLembar(bukaBerkas().getSheetByName('TTDE')).filter(function (b) { return b('GENERATE') === 'TRUE' && /^[\w-]{8,64}$/.test(b('SLUG')) }).map(function (b) {
@@ -273,7 +284,8 @@ function sinkron() {
       { jenis: 'guru', kunci: 'semua', isi: bacaGuru() },
       { jenis: 'alumni', kunci: 'semua', isi: bacaAlumni() },
       { jenis: 'siswa', kunci: 'semua', isi: bacaSiswa() },
-      { jenis: 'bos', kunci: 'semua', isi: bacaBos() }
+      { jenis: 'bos', kunci: 'semua', isi: bacaBos() },
+      { jenis: 'video', kunci: 'semua', isi: bacaVideo() }
     ])
     var balasan = UrlFetchApp.fetch(SITUS + '/api/sinkron', {
       method: 'post',
