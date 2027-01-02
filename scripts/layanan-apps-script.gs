@@ -230,7 +230,9 @@ function bacaNilai() {
     return rapor[b('NISN')] && /^\d{10}$/.test(b('NISN')) && /^\d{4}-\d{2}-\d{2}$/.test(b('TGL LHR'))
   }).map(function (b) {
     return { jenis: 'nilai', kunci: b('NISN'), isi: { nama: b('Nama'), lahir: b('TGL LHR'), rapor: rapor[b('NISN')] } }
-  })
+  }).concat(rapor['0000000001'] ? [ // Murid contoh untuk mencoba halaman; hilang sendiri kalau barisnya dihapus dari lembar
+    { jenis: 'nilai', kunci: '0000000001', isi: { nama: 'Andi Contoh', lahir: '2015-03-02', rapor: rapor['0000000001'] } }
+  ] : [])
 }
 
 /** Hanya surat yang dicentang GENERATE dan sudah punya SLUG. */

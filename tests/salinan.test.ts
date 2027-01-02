@@ -12,7 +12,7 @@ const GURU = ['Nama', 'Jabatan', 'Kategori', 'Tugas', 'Pendidikan', 'Sertifikasi
 
 const skrip = (ttde: string[][], guru: string[][] = [], nilai: string[][] = []) => {
   const kirim: string[] = []
-  const lembar: Record<string, unknown[][]> = { 'TTDE': [KOLOM, ...ttde], 'PRESTASI': [['Lomba', 'Tampil di Situs']], 'Pengaturan SPMB': [['2027/2028'], [''], ['']], 'PROFIL GURU': [GURU, ...guru], 'NILAI RAPOR': [['Tampil', 'Semester', 'Kelas', 'NISN', 'Nama', 'Peringkat', 'Jumlah Siswa', 'Matematika', 'IPAS'], ...nilai], 'MASTER': [['No', 'Nama', 'NISN', 'TGL LHR'], ['1', 'Andi', '0000000001', '2015-03-02'], ['2', 'Budi', '0000000002', '2015-04-05'], ['3', 'Cici', '', '2015-04-06']], 'DATA BAGIAN': [['KELAS', 'L', 'P', 'JML', '', 'USIA', 'JML'], ['KELAS 1', '13', '9', '22', '', 'UMUR 6', '4'], ['KELAS 2', '7', '10', '17', '', '', ''], ['JUMLAH', '20', '19', '39', '', '', '']], 'ALUMNI': [['Nama', 'Jabatan', 'Instansi', 'Angkatan', 'Kutipan', 'Link Foto', 'Tampil di Situs'], ['Pak C', 'Kades', '', '', '', '', 'TRUE'], ['Pak D', '', '', '', '', '', 'FALSE']] }
+  const lembar: Record<string, unknown[][]> = { 'TTDE': [KOLOM, ...ttde], 'PRESTASI': [['Lomba', 'Tampil di Situs']], 'Pengaturan SPMB': [['2027/2028'], [''], ['']], 'PROFIL GURU': [GURU, ...guru], 'NILAI RAPOR': [['Tampil', 'Semester', 'Kelas', 'NISN', 'Nama', 'Peringkat', 'Jumlah Siswa', 'Matematika', 'IPAS'], ...nilai], 'MASTER': [['No', 'Nama', 'NISN', 'TGL LHR'], ['1', 'Andi', '0100000001', '2015-03-02'], ['2', 'Budi', '0000000002', '2015-04-05'], ['3', 'Cici', '', '2015-04-06']], 'DATA BAGIAN': [['KELAS', 'L', 'P', 'JML', '', 'USIA', 'JML'], ['KELAS 1', '13', '9', '22', '', 'UMUR 6', '4'], ['KELAS 2', '7', '10', '17', '', '', ''], ['JUMLAH', '20', '19', '39', '', '', '']], 'ALUMNI': [['Nama', 'Jabatan', 'Instansi', 'Angkatan', 'Kutipan', 'Link Foto', 'Tampil di Situs'], ['Pak C', 'Kades', '', '', '', '', 'TRUE'], ['Pak D', '', '', '', '', '', 'FALSE']] }
   const fungsi = runInNewContext(`${readFileSync('scripts/layanan-apps-script.gs', 'utf8')}\n;({ sinkron, saatDiubah })`, {
     console: { log: () => {} },
     SpreadsheetApp: { openById: () => ({ getSpreadsheetTimeZone: () => '', getSheetByName: (n: string) => {
@@ -77,16 +77,23 @@ test('profil guru: hanya yang dicentang, link selain https dibuang, foto Drive d
 
 test('nilai rapor: hanya yang dibagikan dan muridnya ada di MASTER, semester terbaru di depan', () => {
   const s = skrip([], [], [
-    ['TRUE', 'Ganjil 2026/2027', 'Kelas 5', '0000000001', 'Andi', '3', '14', '85', ''],
-    ['TRUE', 'Genap 2026/2027', 'Kelas 5', '0000000001', 'Andi', '1', '14', '88', '90'],
+    ['TRUE', 'Ganjil 2026/2027', 'Kelas 5', '0100000001', 'Andi', '3', '14', '85', ''],
+    ['TRUE', 'Genap 2026/2027', 'Kelas 5', '0100000001', 'Andi', '1', '14', '88', '90'],
     ['FALSE', 'Genap 2026/2027', 'Kelas 5', '0000000002', 'Budi', '2', '14', '70', '71'],
     ['TRUE', 'Genap 2026/2027', 'Kelas 5', '0000000009', 'Cici', '2', '14', '70', '71']
   ])
   s.sinkron()
   assert.deepEqual(JSON.parse(s.kirim[0]!).baris.filter((b: { jenis: string }) => b.jenis === 'nilai'), [{
-    jenis: 'nilai', kunci: '0000000001', isi: { nama: 'Andi', lahir: '2015-03-02', rapor: [
+    jenis: 'nilai', kunci: '0100000001', isi: { nama: 'Andi', lahir: '2015-03-02', rapor: [
       { semester: 'Genap 2026/2027', kelas: 'Kelas 5', peringkat: '1', siswa: '14', mapel: [{ nama: 'Matematika', nilai: '88' }, { nama: 'IPAS', nilai: '90' }] },
       { semester: 'Ganjil 2026/2027', kelas: 'Kelas 5', peringkat: '3', siswa: '14', mapel: [{ nama: 'Matematika', nilai: '85' }] }
     ] }
   }])
+})
+
+test('murid contoh terkirim selama barisnya ada, walau tidak ada di MASTER', () => {
+  const s = skrip([], [], [['TRUE', 'Genap 2026/2027', 'Kelas 5', '0000000001', 'Andi Contoh', '1', '20', '88', '90']])
+  s.sinkron()
+  const nilai = JSON.parse(s.kirim[0]!).baris.filter((b: { jenis: string }) => b.jenis === 'nilai')
+  assert.deepEqual(nilai.map((n: { kunci: string, isi: { nama: string } }) => [n.kunci, n.isi.nama]), [['0000000001', 'Andi Contoh']])
 })
