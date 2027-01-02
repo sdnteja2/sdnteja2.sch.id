@@ -20,13 +20,13 @@ export const potongHalaman = (markdown: string, url: string): PotonganTeja[] => 
   return teks.split(/\n(?= ?#{1,2} )/).flatMap((bagian) => {
     const isi = bagian.replace(/^ *#+ */gm, '').replace(/\s*\n\s*/g, '\n').trim()
     return (isi.match(/[\s\S]{1,1400}(?=\n|$)|[\s\S]{1,1400}/g) ?? [])
-      .filter(p => p.trim().length > 40)
+      .filter(p => p.trim().length > 40 && !/^Sitemap\n/.test(p))
       .map(p => ({ judul: judulHalaman, url, isi: p.trim() }))
   })
 }
 
 const KATA_UMUM = new Set('ada adalah agar aku anda apa apakah atau bagaimana bahwa bisa boleh buat cara dalam dan dari dengan di gimana ini itu jadi jika juga kalau kami kapan ke kita kok mana mau mengapa nya oleh pada saja saya sdn sd sekolah siapa sudah teja tentang tolong untuk yang ya'.split(' '))
-const SAMA: Record<string, string> = { murid: 'siswa', ppdb: 'spmb', lokasi: 'alamat', telepon: 'kontak', pengajar: 'guru', lomba: 'prestasi', juara: 'prestasi' }
+const SAMA: Record<string, string> = { murid: 'siswa', ppdb: 'spmb', umur: 'usia', lokasi: 'alamat', telepon: 'kontak', pengajar: 'guru', lomba: 'prestasi', juara: 'prestasi' }
 
 const kata = (teks: string) => (teks.toLowerCase().match(/[a-z0-9]+/g) ?? [])
   .map(k => k.length > 6 ? k.replace(/nya$/, '') : k)

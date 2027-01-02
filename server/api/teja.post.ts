@@ -70,13 +70,16 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 429, statusMessage: 'Jatah pertanyaan hari ini sudah habis. Tanya lagi besok, ya', data: { habis: true } })
   }
 
-  const semua = pengetahuan ?? await ASSETS.fetch('https://aset/teja.json').then(r => r.json() as Promise<PotonganTeja[]>)
+  const semua: PotonganTeja[] = pengetahuan ?? await ASSETS.fetch('https://aset/teja.json').then(r => r.json() as Promise<PotonganTeja[]>)
   pengetahuan = semua
   // Pertanyaan lanjutan seperti "kalau syaratnya?" ikut mencari dengan pertanyaan sebelumnya
   const sebelumnya = riwayat.findLast(r => r.dari === 'orang')?.teks ?? ''
+  const cocok = [...cariPotongan(semua, `${sebelumnya} ${pertanyaan}`, 4), ...cariPotongan(semua, pertanyaan, 5)]
+  // Dua halaman teratas dibawa utuh, supaya syarat yang terbagi di beberapa bagian tidak terpotong
+  const halaman = [...new Set(cocok.map(p => p.url))].slice(0, 2)
   const potongan = [
-    ...cariPotongan(semua, pertanyaan, 5),
-    ...cariPotongan(semua, `${sebelumnya} ${pertanyaan}`, 3),
+    ...halaman.flatMap(url => semua.filter(p => p.url === url).slice(0, 7)),
+    ...cocok,
     ...semua.filter(p => p.url === '/data/sekolah').slice(0, 2),
     SUMBER_TETAP
   ]
