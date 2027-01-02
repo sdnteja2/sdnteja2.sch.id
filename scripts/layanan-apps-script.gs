@@ -14,7 +14,7 @@ var KOLOM = {
 }
 var SITUS = 'https://sdnteja2.sch.id'
 /** Lembar yang disalin ke situs; perubahan di lembar lain tidak memicu apa pun. */
-var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB', 'PROFIL GURU', 'ALUMNI', 'NILAI RAPOR']
+var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB', 'PROFIL GURU', 'ALUMNI', 'NILAI RAPOR', 'DANA BOS']
 var STATUS_ADUAN = ['Baru', 'Diteruskan ke Kepala Sekolah', 'Ditangani', 'Selesai']
 
 function bukaBerkas() {
@@ -235,6 +235,23 @@ function bacaNilai() {
   ] : [])
 }
 
+/** Satu baris satu bulan, angkanya sama dengan Laporan Bulanan Dinas di SiLajur. Tahun terbaru di depan. */
+function bacaBos() {
+  // "Rp22.030.000,00" menjadi 22030000
+  var angka = function (v) { return Number(v.replace(/,\d{1,2}$/, '').replace(/\D/g, '')) }
+  var tahun = {}
+  bacaLembar(bukaBerkas().getSheetByName('DANA BOS')).forEach(function (b) {
+    if (b('Tampil di Situs') !== 'TRUE' || !/^\d{4}$/.test(b('Tahun')) || !b('Bulan')) return
+    var t = tahun[b('Tahun')] = tahun[b('Tahun')] || { tahun: b('Tahun'), pagu: 0, bulan: [] }
+    t.pagu = Math.max(t.pagu, angka(b('Pagu Setahun')))
+    t.bulan.push({
+      bulan: b('Bulan'), terima: angka(b('Penerimaan')), barang: angka(b('Barang dan Jasa')),
+      mesin: angka(b('Peralatan dan Mesin')), aset: angka(b('Aset Tetap Lainnya')), saldo: angka(b('Saldo Akhir'))
+    })
+  })
+  return Object.keys(tahun).sort().reverse().map(function (t) { return tahun[t] })
+}
+
 /** Hanya surat yang dicentang GENERATE dan sudah punya SLUG. */
 function bacaSurat() {
   return bacaLembar(bukaBerkas().getSheetByName('TTDE')).filter(function (b) { return b('GENERATE') === 'TRUE' && /^[\w-]{8,64}$/.test(b('SLUG')) }).map(function (b) {
@@ -255,7 +272,8 @@ function sinkron() {
       { jenis: 'spmb', kunci: 'pengaturan', isi: bacaPengaturan() },
       { jenis: 'guru', kunci: 'semua', isi: bacaGuru() },
       { jenis: 'alumni', kunci: 'semua', isi: bacaAlumni() },
-      { jenis: 'siswa', kunci: 'semua', isi: bacaSiswa() }
+      { jenis: 'siswa', kunci: 'semua', isi: bacaSiswa() },
+      { jenis: 'bos', kunci: 'semua', isi: bacaBos() }
     ])
     var balasan = UrlFetchApp.fetch(SITUS + '/api/sinkron', {
       method: 'post',
