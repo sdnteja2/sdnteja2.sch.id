@@ -161,7 +161,9 @@ export default defineEventHandler(async (event) => {
 
   try {
     // 7. Video Pembelajaran
-    const videoList = await queryCollection(event, 'video').all()
+    const db = d1Salinan(event)
+    const videoList = (db && await bacaSalinan<{ title: string, pelajaran: string, kelas: string }[]>(db, 'video', 'semua').catch(() => null))
+      ?? await queryCollection(event, 'video').all()
     for (const item of videoList) {
       const matchScore = scoreMatch(item.title, `${item.pelajaran} Kelas ${item.kelas}`)
       if (matchScore > 0) {
