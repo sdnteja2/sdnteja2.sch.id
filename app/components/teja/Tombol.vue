@@ -8,10 +8,9 @@ const { terbuka } = useTeja()
     variant="ghost"
     size="sm"
     aria-label="Tanya Teja, asisten SDN Teja II"
-    class="max-lg:p-1.5"
+    class="p-1"
     @click="terbuka = true"
   >
-    <TejaMaskot class="size-6" />
-    <span class="hidden lg:inline">Tanya Teja</span>
+    <TejaMaskot class="size-7" />
   </UButton>
 </template>

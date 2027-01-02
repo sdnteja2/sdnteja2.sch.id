@@ -11,7 +11,7 @@ const kirim = () => {
   tanya(teks)
 }
 
-watch(() => [pesan.value.length, menunggu.value], async () => {
+watch(() => [pesan.value.length, pesan.value.at(-1)?.teks.length, menunggu.value], async () => {
   await nextTick()
   akhir.value?.scrollIntoView({ block: 'end' })
 })
@@ -67,6 +67,7 @@ watch(() => [pesan.value.length, menunggu.value], async () => {
         class="space-y-5"
         role="log"
         aria-live="polite"
+        :aria-busy="menunggu"
       >
         <div
           v-for="(p, i) in pesan"
@@ -115,7 +116,7 @@ watch(() => [pesan.value.length, menunggu.value], async () => {
           </div>
         </div>
         <div
-          v-if="menunggu"
+          v-if="menunggu && mood === 'berpikir'"
           class="flex items-center gap-3 text-muted"
         >
           <TejaMaskot
