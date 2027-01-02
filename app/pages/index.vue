@@ -10,6 +10,9 @@ const { data: facilitiesData } = await useAsyncData('home-facilities', () =>
 const { data: alumniData } = await useAsyncData('home-alumni', () =>
   queryCollection('alumni').first()
 )
+// Yang berlaku adalah lembar ALUMNI (lewat D1). Isi Nuxt Content hanya untuk HTML awal dan cadangan.
+type Alumni = NonNullable<typeof alumniData.value>['items']
+const { data: alumniSpreadsheet } = useSimpanan<Alumni>('/api/situs/alumni')
 
 useSeoMeta({
   title: page.value?.title || 'Berkarakter, Cerdas & Berakhlak Mulia',
@@ -49,7 +52,7 @@ defineOgImage('Sekolah', {
     <!-- Alumni Section -->
     <HomeAlumni
       :section="page?.alumni_section"
-      :items="alumniData?.items"
+      :items="alumniSpreadsheet?.length ? alumniSpreadsheet : alumniData?.items"
     />
   </div>
 </template>

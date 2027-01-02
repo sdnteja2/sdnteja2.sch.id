@@ -16,7 +16,7 @@ var KOLOM = {
 var ID_DATA_SITUS = 'GANTI_DENGAN_ID_DATA_SITUS'
 var SITUS = 'https://sdnteja2.sch.id'
 /** Lembar yang disalin ke situs; perubahan di lembar lain tidak memicu apa pun. */
-var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB', 'PROFIL GURU']
+var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB', 'PROFIL GURU', 'ALUMNI']
 var STATUS_ADUAN = ['Baru', 'Diteruskan ke Kepala Sekolah', 'Ditangani', 'Selesai']
 
 function bukaBerkas() {
@@ -190,6 +190,17 @@ function bacaGuru() {
   })
 }
 
+function bacaAlumni() {
+  return bacaLembar(SpreadsheetApp.openById(ID_DATA_SITUS).getSheetByName('ALUMNI')).filter(function (b) {
+    return b('Tampil di Situs') === 'TRUE' && b('Nama')
+  }).map(function (b) {
+    return {
+      nama: b('Nama'), jabatan: b('Jabatan'), instansi: b('Instansi'), angkatan: b('Angkatan'),
+      kutipan: b('Kutipan'), foto: tautan(b('Link Foto'))
+    }
+  })
+}
+
 /** Hanya surat yang dicentang GENERATE dan sudah punya SLUG. */
 function bacaSurat() {
   return bacaLembar(bukaBerkas().getSheetByName('TTDE')).filter(function (b) { return b('GENERATE') === 'TRUE' && /^[\w-]{8,64}$/.test(b('SLUG')) }).map(function (b) {
@@ -208,7 +219,8 @@ function sinkron() {
     var baris = bacaSurat().concat([
       { jenis: 'prestasi', kunci: 'semua', isi: bacaPrestasi() },
       { jenis: 'spmb', kunci: 'pengaturan', isi: bacaPengaturan() },
-      { jenis: 'guru', kunci: 'semua', isi: bacaGuru() }
+      { jenis: 'guru', kunci: 'semua', isi: bacaGuru() },
+      { jenis: 'alumni', kunci: 'semua', isi: bacaAlumni() }
     ])
     var balasan = UrlFetchApp.fetch(SITUS + '/api/sinkron', {
       method: 'post',

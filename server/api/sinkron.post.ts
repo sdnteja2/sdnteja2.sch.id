@@ -3,7 +3,7 @@ import { z } from 'zod'
 const skema = z.object({
   kunci: z.string(),
   baris: z.array(z.object({
-    jenis: z.enum(['surat', 'prestasi', 'spmb', 'guru']),
+    jenis: z.enum(['surat', 'prestasi', 'spmb', 'guru', 'alumni']),
     kunci: z.string().min(1).max(64),
     isi: z.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
   })).max(5000)
