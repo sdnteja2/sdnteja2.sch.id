@@ -8,9 +8,11 @@ import { SQL_SALINAN } from '../server/utils/salinan'
 const KOLOM = ['NO', 'NO SURAT', 'PERIHAL', 'TANGGAL', 'PENANDATANGAN', 'JABATAN', 'URL', 'QR', 'SLUG', '', 'GENERATE']
 const surat = (slug: string, centang: string) => ['1', `no-${slug}`, 'O\'Hal', '19/07/2025', 'A', 'B', 'u', '', slug, '', centang]
 
-const skrip = (ttde: string[][]) => {
+const GURU = ['Nama', 'Jabatan', 'Kategori', 'Tugas', 'Pendidikan', 'Sertifikasi', 'Link Foto', 'Instagram', 'Facebook', 'TikTok', 'YouTube', 'Tampil di Situs']
+
+const skrip = (ttde: string[][], guru: string[][] = []) => {
   const kirim: string[] = []
-  const lembar: Record<string, unknown[][]> = { 'TTDE': [KOLOM, ...ttde], 'PRESTASI': [['Lomba', 'Tampil di Situs']], 'Pengaturan SPMB': [['2027/2028'], [''], ['']] }
+  const lembar: Record<string, unknown[][]> = { 'TTDE': [KOLOM, ...ttde], 'PRESTASI': [['Lomba', 'Tampil di Situs']], 'Pengaturan SPMB': [['2027/2028'], [''], ['']], 'PROFIL GURU': [GURU, ...guru] }
   const fungsi = runInNewContext(`${readFileSync('scripts/layanan-apps-script.gs', 'utf8')}\n;({ sinkron, saatDiubah })`, {
     console: { log: () => {} },
     SpreadsheetApp: { openById: () => ({ getSpreadsheetTimeZone: () => '', getSheetByName: (n: string) => {
@@ -54,4 +56,16 @@ test('pemicu hanya jalan untuk lembar situs dan baris yang dihapus', () => {
   s.saatDiubah(edit('TTDE'))
   s.saatDiubah({ changeType: 'REMOVE_ROW' })
   assert.equal(s.kirim.length, 2)
+})
+
+test('profil guru: hanya yang dicentang, link selain https dibuang, foto Drive diubah', () => {
+  const s = skrip([], [
+    ['Bu A', 'Guru Kelas I', 'Guru Kelas', 'T', 'S1', 'TRUE', 'https://drive.google.com/file/d/abc-1_X/view?usp=sharing', 'https://instagram.com/a', 'javascript:alert(1)', '@a', '', 'TRUE'],
+    ['Bu B', '', '', '', '', 'FALSE', '', '', '', '', '', 'FALSE']
+  ])
+  s.sinkron()
+  assert.deepEqual(JSON.parse(s.kirim[0]!).baris.find((b: { jenis: string }) => b.jenis === 'guru').isi, [{
+    name: 'Bu A', role: 'Guru Kelas I', category: 'Guru Kelas', tugas: 'T', pendidikan: 'S1', sertifikasi: true,
+    foto: 'https://lh3.googleusercontent.com/d/abc-1_X=w400', socials: { instagram: 'https://instagram.com/a' }
+  }])
 })

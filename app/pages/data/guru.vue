@@ -14,6 +14,7 @@ interface StaffMember {
   pendidikan: string
   sertifikasi?: boolean
   avatar?: string
+  foto?: string
   socials?: SocialItem[] | Record<string, string>
 }
 
@@ -130,7 +131,11 @@ const { data: staffList } = await useAsyncData('page-data-guru-list', async () =
   })
 })
 
+// Yang berlaku adalah lembar PROFIL GURU (lewat D1). Isi Nuxt Content hanya untuk HTML awal dan cadangan.
+const { data: dariSpreadsheet } = useSimpanan<StaffMember[]>('/api/guru')
+
 const activeStaffList = computed<StaffMember[]>(() => {
+  if (dariSpreadsheet.value?.length) return dariSpreadsheet.value
   return staffList.value?.length ? staffList.value : defaultStaffList
 })
 
@@ -250,7 +255,7 @@ const filteredStaff = computed(() => {
               <UUser
                 :name="staff.name"
                 :description="staff.role"
-                :avatar="{ icon: staff.avatar }"
+                :avatar="staff.foto ? { src: staff.foto, alt: staff.name } : { icon: staff.avatar ?? 'i-lucide-user' }"
                 size="lg"
                 :ui="{
                   name: 'font-bold text-highlighted',

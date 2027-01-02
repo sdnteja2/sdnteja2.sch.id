@@ -12,9 +12,11 @@ var KOLOM = {
   '7 Kebiasaan': ['Pekan (Senin)', 'Kelas', 'No. Absen', 'Bangun Pagi', 'Beribadah', 'Berolahraga', 'Makan Sehat',
     'Gemar Belajar', 'Bermasyarakat', 'Tidur Cepat', 'Hari Terisi', 'Hari Disahkan', 'Waktu Kirim', 'Perangkat', 'Persetujuan']
 }
+/** Berkas terpisah yang boleh diedit guru; tidak memuat data siswa. */
+var ID_DATA_SITUS = 'GANTI_DENGAN_ID_DATA_SITUS'
 var SITUS = 'https://sdnteja2.sch.id'
 /** Lembar yang disalin ke situs; perubahan di lembar lain tidak memicu apa pun. */
-var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB']
+var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB', 'PROFIL GURU']
 var STATUS_ADUAN = ['Baru', 'Diteruskan ke Kepala Sekolah', 'Ditangani', 'Selesai']
 
 function bukaBerkas() {
@@ -158,13 +160,39 @@ function simpanRekap(d) {
   }
 }
 
-/** Hanya surat yang dicentang GENERATE dan sudah punya SLUG. */
-function bacaSurat() {
-  var isi = bukaBerkas().getSheetByName('TTDE').getDataRange().getDisplayValues()
+/** Setiap baris menjadi fungsi pembaca: b('Nama Kolom'). */
+function bacaLembar(lembar) {
+  var isi = lembar.getDataRange().getDisplayValues()
   var kolom = isi.shift()
   return isi.map(function (b) {
     return function (nama) { return b[kolom.indexOf(nama)].trim() }
-  }).filter(function (b) { return b('GENERATE') === 'TRUE' && /^[\w-]{8,64}$/.test(b('SLUG')) }).map(function (b) {
+  })
+}
+
+/** Link selain https dibuang. Link berbagi Google Drive diubah menjadi alamat gambarnya. */
+function tautan(v) {
+  var drive = v.match(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/)
+  return drive ? 'https://lh3.googleusercontent.com/d/' + drive[1] + '=w400' : /^https:\/\/\S+$/.test(v) ? v : ''
+}
+
+function bacaGuru() {
+  return bacaLembar(SpreadsheetApp.openById(ID_DATA_SITUS).getSheetByName('PROFIL GURU')).filter(function (b) {
+    return b('Tampil di Situs') === 'TRUE' && b('Nama')
+  }).map(function (b) {
+    var socials = {}
+    ;['Instagram', 'Facebook', 'TikTok', 'YouTube'].forEach(function (s) {
+      if (tautan(b(s))) socials[s.toLowerCase()] = tautan(b(s))
+    })
+    return {
+      name: b('Nama'), role: b('Jabatan'), category: b('Kategori'), tugas: b('Tugas'), pendidikan: b('Pendidikan'),
+      sertifikasi: b('Sertifikasi') === 'TRUE', foto: tautan(b('Link Foto')), socials: socials
+    }
+  })
+}
+
+/** Hanya surat yang dicentang GENERATE dan sudah punya SLUG. */
+function bacaSurat() {
+  return bacaLembar(bukaBerkas().getSheetByName('TTDE')).filter(function (b) { return b('GENERATE') === 'TRUE' && /^[\w-]{8,64}$/.test(b('SLUG')) }).map(function (b) {
     return { jenis: 'surat', kunci: b('SLUG'), isi: {
       no_surat: b('NO SURAT'), perihal: b('PERIHAL'), tanggal: b('TANGGAL'),
       penandatangan: b('PENANDATANGAN'), jabatan: b('JABATAN'), url: b('URL')
@@ -179,7 +207,8 @@ function sinkron() {
   try {
     var baris = bacaSurat().concat([
       { jenis: 'prestasi', kunci: 'semua', isi: bacaPrestasi() },
-      { jenis: 'spmb', kunci: 'pengaturan', isi: bacaPengaturan() }
+      { jenis: 'spmb', kunci: 'pengaturan', isi: bacaPengaturan() },
+      { jenis: 'guru', kunci: 'semua', isi: bacaGuru() }
     ])
     var balasan = UrlFetchApp.fetch(SITUS + '/api/sinkron', {
       method: 'post',
@@ -203,8 +232,10 @@ function saatDiubah(e) {
 /** Jalankan sekali dari editor. Aman diulang: pemicu lama diganti. */
 function pasangPemicu() {
   ScriptApp.getProjectTriggers().forEach(function (p) { ScriptApp.deleteTrigger(p) })
-  ScriptApp.newTrigger('saatDiubah').forSpreadsheet(ID_SPREADSHEET).onEdit().create()
-  ScriptApp.newTrigger('saatDiubah').forSpreadsheet(ID_SPREADSHEET).onChange().create()
+  ;[ID_SPREADSHEET, ID_DATA_SITUS].forEach(function (id) {
+    ScriptApp.newTrigger('saatDiubah').forSpreadsheet(id).onEdit().create()
+    ScriptApp.newTrigger('saatDiubah').forSpreadsheet(id).onChange().create()
+  })
   ScriptApp.newTrigger('sinkron').timeBased().everyHours(1).create()
   sinkron()
 }
