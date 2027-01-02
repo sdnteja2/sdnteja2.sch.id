@@ -33,7 +33,29 @@ function tutup() {
   state.lahir = undefined
 }
 
-const cetak = () => window.print()
+const medali = useTemplateRef<{ $el: SVGSVGElement }>('medali')
+const membuat = ref(false)
+// Menu bagikan bawaan HP (WhatsApp, TikTok); di komputer umumnya tidak ada, jadi tombolnya disembunyikan
+const bisaBagikan = ref(false)
+onMounted(() => (bisaBagikan.value = !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] })))
+const toast = useToast()
+
+async function simpanGambar(bagikan: boolean) {
+  if (!murid.value || !rapor.value) return
+  membuat.value = true
+  try {
+    const file = await gambarNilai(murid.value.nama, rapor.value, medali.value?.$el)
+    if (bagikan) return await navigator.share({ files: [file] })
+    const url = URL.createObjectURL(file)
+    Object.assign(document.createElement('a'), { href: url, download: file.name }).click()
+    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  } catch (e) {
+    // AbortError: menu bagikan ditutup tanpa memilih aplikasi
+    if ((e as Error).name !== 'AbortError') toast.add({ title: 'Gambar belum bisa dibuat', description: 'Coba sekali lagi, atau ambil tangkapan layar.', color: 'error' })
+  } finally {
+    membuat.value = false
+  }
+}
 
 const title = 'Nilai Rapor'
 const description = 'Lihat nilai rapor murid SD Negeri Teja II dengan NISN dan tanggal lahir.'
@@ -76,6 +98,7 @@ defineOgImage('Sekolah', { page: 'Layanan', title, description })
           </div>
           <MedaliJuara
             v-if="rapor.peringkat"
+            ref="medali"
             :peringkat="`Juara ${rapor.peringkat}`"
             class="w-20 sm:w-28 shrink-0"
           />
@@ -135,10 +158,21 @@ defineOgImage('Sekolah', { page: 'Layanan', title, description })
 
         <div class="flex flex-wrap gap-3 print:hidden">
           <UButton
-            label="Cetak atau simpan"
-            icon="i-lucide-printer"
+            label="Unduh gambar"
+            icon="i-lucide-image-down"
             size="lg"
-            @click="cetak"
+            :loading="membuat"
+            @click="simpanGambar(false)"
+          />
+          <UButton
+            v-if="bisaBagikan"
+            label="Bagikan"
+            icon="i-lucide-share-2"
+            size="lg"
+            color="neutral"
+            variant="subtle"
+            :disabled="membuat"
+            @click="simpanGambar(true)"
           />
           <UButton
             label="Selesai"
