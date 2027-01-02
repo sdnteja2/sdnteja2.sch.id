@@ -144,6 +144,12 @@ const navItems = computed<NavigationMenuItem[]>(() => [
     ]
   },
   {
+    label: 'Layanan',
+    icon: 'i-lucide-layout-grid',
+    to: '/layanan',
+    active: route.path.startsWith('/layanan')
+  },
+  {
     label: 'Publikasi',
     icon: 'i-lucide-newspaper',
     active: route.path.startsWith('/publikasi'),
@@ -165,6 +171,12 @@ const navItems = computed<NavigationMenuItem[]>(() => [
         description: 'Dokumentasi agenda dan ekstrakurikuler siswa',
         icon: 'i-lucide-calendar',
         to: '/publikasi/kegiatan'
+      },
+      {
+        label: 'Prestasi',
+        description: 'Raihan lomba murid di berbagai tingkat',
+        icon: 'i-lucide-trophy',
+        to: '/publikasi/prestasi'
       },
       {
         label: 'Panduan',

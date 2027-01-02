@@ -1,0 +1,155 @@
+/**
+ * Penerima SPMB dan aduan SDN Teja II, satu spreadsheet dengan lembar berbeda.
+ * Dipasang sebagai proyek tersendiri di script.google.com, terpisah dari skrip verifikasi surat.
+ * Cara pasang ada di docs/log/2027-01-02-layanan-aduan.md. ID spreadsheet dan kunci jangan ditulis di repo.
+ */
+var ID_SPREADSHEET = 'GANTI_DENGAN_ID_SPREADSHEET'
+var KOLOM = {
+  Pendaftar: ['Nomor', 'Tahun Ajaran', 'Waktu Daftar', 'Nama Anak', 'L/P', 'Tanggal Lahir', 'Usia 1 Juli', 'Jalur',
+    'Asal TK', 'Orang Tua/Wali', 'Hubungan', 'WhatsApp', 'Alamat', 'Persetujuan'],
+  Aduan: ['Nomor', 'Waktu', 'Jenis', 'Pengirim', 'Isi', 'Nama', 'WhatsApp', 'Status', 'Tindak Lanjut']
+}
+var STATUS_ADUAN = ['Baru', 'Diteruskan ke Kepala Sekolah', 'Ditangani', 'Selesai']
+
+function bukaBerkas() {
+  return SpreadsheetApp.openById(ID_SPREADSHEET)
+}
+
+/** Jalankan sekali dari editor. Aman diulang: hanya menambah lembar yang belum ada, lembar lain tidak disentuh. */
+function pasang() {
+  var berkas = bukaBerkas()
+  Object.keys(KOLOM).forEach(function (nama) {
+    if (berkas.getSheetByName(nama)) return
+    var lembar = berkas.insertSheet(nama, berkas.getNumSheets())
+    lembar.appendRow(KOLOM[nama])
+    lembar.setFrozenRows(1)
+    lembar.getRange(1, 1, 1, KOLOM[nama].length).setFontWeight('bold')
+    if (nama === 'Aduan') {
+      lembar.setColumnWidth(5, 420)
+      lembar.getRange('E:E').setWrap(true)
+      lembar.getRange('H2:H').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUS_ADUAN).build())
+    }
+  })
+  if (!berkas.getSheetByName('Pengaturan SPMB')) {
+    var atur = berkas.insertSheet('Pengaturan SPMB', berkas.getNumSheets())
+    atur.getRange(1, 1, 3, 2).setValues([['Tahun Ajaran', '\'2027/2028'], ['Tanggal Buka', ''], ['Tanggal Tutup', '']])
+    atur.getRange(2, 2, 2, 1).setNumberFormat('yyyy-mm-dd')
+    atur.getRange(5, 1).setValue('Isi kedua tanggal untuk membuka formulir di situs. Kosongkan untuk menutup.')
+  }
+  var simpanan = PropertiesService.getScriptProperties()
+  if (!simpanan.getProperty('KUNCI')) simpanan.setProperty('KUNCI', Utilities.getUuid() + Utilities.getUuid())
+  console.log('Salin kunci ini ke Cloudflare (NUXT_SPMB_KUNCI): ' + simpanan.getProperty('KUNCI'))
+}
+
+function doPost(e) {
+  var hasil
+  try {
+    var isi = JSON.parse(e.postData.contents)
+    var kunci = PropertiesService.getScriptProperties().getProperty('KUNCI')
+    if (!kunci || isi.kunci !== kunci) hasil = { ok: false, kode: 'kunci' }
+    else if (isi.aksi === 'status') hasil = Object.assign({ ok: true }, bacaPengaturan())
+    else if (isi.aksi === 'daftar') hasil = daftar(isi.data)
+    else if (isi.aksi === 'prestasi') hasil = { ok: true, prestasi: bacaPrestasi() }
+    else if (isi.aksi === 'aduan') hasil = simpanAduan(isi.data)
+    else hasil = { ok: false, kode: 'aksi' }
+  } catch (galat) {
+    console.error(galat)
+    hasil = { ok: false, kode: 'galat' }
+  }
+  return ContentService.createTextOutput(JSON.stringify(hasil)).setMimeType(ContentService.MimeType.JSON)
+}
+
+function bacaPengaturan() {
+  var berkas = bukaBerkas()
+  var nilai = berkas.getSheetByName('Pengaturan SPMB').getRange(1, 2, 3, 1).getValues()
+  var zona = berkas.getSpreadsheetTimeZone()
+  return { tahun: String(nilai[0][0]).trim(), buka: tanggal(nilai[1][0], zona), tutup: tanggal(nilai[2][0], zona) }
+}
+
+/** Sel tanggal menjadi 'YYYY-MM-DD'; kosong atau bukan tanggal menjadi null, artinya formulir tertutup. */
+function tanggal(v, zona) {
+  if (Object.prototype.toString.call(v) === '[object Date]') return Utilities.formatDate(v, zona, 'yyyy-MM-dd')
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(v).trim()) ? String(v).trim() : null
+}
+
+function daftar(d) {
+  var gembok = LockService.getScriptLock()
+  gembok.waitLock(15000)
+  try {
+    var p = bacaPengaturan()
+    var kini = new Date()
+    var hari = Utilities.formatDate(kini, 'Asia/Jakarta', 'yyyy-MM-dd')
+    if (!p.buka || !p.tutup || hari < p.buka || hari > p.tutup) return { ok: false, kode: 'tutup' }
+
+    var lembar = bukaBerkas().getSheetByName('Pendaftar')
+    // Dikirim dua kali (mis. koneksi putus): kembalikan nomor yang sama, jangan menambah baris
+    var sama = lembar.getDataRange().getDisplayValues().filter(function (b) {
+      return b[1] === p.tahun && b[3].toLowerCase() === d.nama.toLowerCase() && b[5] === d.tanggalLahir && b[11] === d.wa
+    })[0]
+    if (sama) return { ok: true, nomor: sama[0], tahun: p.tahun }
+
+    // Penghitung disimpan terpisah, jadi nomor tidak dipakai ulang walau ada baris yang dihapus
+    var simpanan = PropertiesService.getScriptProperties()
+    var awal = p.tahun.slice(0, 4)
+    var urut = Number(simpanan.getProperty('URUT_' + awal) || 0) + 1
+    simpanan.setProperty('URUT_' + awal, String(urut))
+    var nomor = 'SPMB-' + awal + '-' + ('000' + urut).slice(-4)
+
+    // Tanda petik di depan memaksa isian menjadi teks: nol di nomor WA tetap ada, "=..." tidak menjadi rumus
+    lembar.appendRow([nomor, p.tahun, Utilities.formatDate(kini, 'Asia/Jakarta', 'yyyy-MM-dd HH:mm'), d.nama, d.jenisKelamin,
+      d.tanggalLahir, usia(d.tanggalLahir, awal), d.jalur, d.asalTk, d.namaWali, d.hubungan, d.wa, d.alamat, d.persetujuan]
+      .map(function (v) { return v ? '\'' + v : '' }))
+    SpreadsheetApp.flush()
+    return { ok: true, nomor: nomor, tahun: p.tahun }
+  } finally {
+    gembok.releaseLock()
+  }
+}
+
+function usia(lahir, tahunAwal) {
+  var b = lahir.split('-').map(Number)
+  var bulan = (Number(tahunAwal) - b[0]) * 12 + 7 - b[1] - (b[2] > 1 ? 1 : 0)
+  return Math.floor(bulan / 12) + ' tahun ' + (((bulan % 12) + 12) % 12) + ' bulan'
+}
+
+/** Hanya baris yang dicentang Tampil di Situs. Nama peserta tidak pernah keluar tanpa centang Nama Boleh Tampil. */
+function bacaPrestasi() {
+  var isi = bukaBerkas().getSheetByName('PRESTASI').getDataRange().getValues()
+  var kolom = isi.shift()
+  return isi.map(function (b) {
+    return function (nama) { return b[kolom.indexOf(nama)] }
+  }).filter(function (b) { return b('Tampil di Situs') === true && b('Lomba') }).map(function (b) {
+    return {
+      tahun: Number(b('Tahun')), lomba: String(b('Lomba')), bidang: String(b('Bidang')), tingkat: String(b('Tingkat')),
+      peringkat: String(b('Peringkat')), jenis: String(b('Jenis')), penyelenggara: String(b('Penyelenggara')),
+      foto: String(b('Link Foto')), peserta: b('Nama Boleh Tampil') === true ? String(b('Peserta')) : ''
+    }
+  }).sort(function (a, b) { return b.tahun - a.tahun })
+}
+
+function simpanAduan(d) {
+  var nomor
+  var gembok = LockService.getScriptLock()
+  gembok.waitLock(15000)
+  try {
+    var simpanan = PropertiesService.getScriptProperties()
+    var urut = Number(simpanan.getProperty('URUT_ADUAN') || 0) + 1
+    simpanan.setProperty('URUT_ADUAN', String(urut))
+    nomor = 'ADU-' + ('000' + urut).slice(-4)
+    // Tanda petik di depan memaksa isian menjadi teks: "=..." tidak menjadi rumus
+    bukaBerkas().getSheetByName('Aduan').appendRow(
+      [nomor, Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm'), d.jenis, d.pengirim, d.isi, d.nama, d.wa, 'Baru']
+        .map(function (v) { return v ? '\'' + v : '' }))
+    SpreadsheetApp.flush()
+  } finally {
+    gembok.releaseLock()
+  }
+  // Isi aduan sengaja tidak ikut di email. Email yang gagal tidak boleh membatalkan aduan yang sudah tersimpan.
+  try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Masuk ' + nomor + ' di situs sekolah',
+      'Ada ' + d.jenis.toLowerCase() + ' baru. Buka spreadsheet untuk membacanya:\n' + bukaBerkas().getUrl())
+  } catch (galat) {
+    console.error(galat)
+  }
+  return { ok: true, nomor: nomor }
+}

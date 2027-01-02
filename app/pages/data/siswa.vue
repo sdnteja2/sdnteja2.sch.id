@@ -22,7 +22,7 @@ interface ExtracurricularItem {
 
 const defaultStudentStats: StudentRombel[] = [
   { rombel: 'Kelas I', male: 13, female: 9, total: 22, wali: 'Putriana Indrawati' },
-  { rombel: 'Kelas II', male: 6, female: 10, total: 16, wali: 'Retno Wulandari' },
+  { rombel: 'Kelas II', male: 7, female: 10, total: 17, wali: 'Retno Wulandari' },
   { rombel: 'Kelas III', male: 13, female: 8, total: 21, wali: 'Yana Maulana Hidayat' },
   { rombel: 'Kelas IV', male: 10, female: 10, total: 20, wali: 'Maspupah' },
   { rombel: 'Kelas V', male: 6, female: 8, total: 14, wali: 'Dinar Permadi Yusup' },

@@ -9,6 +9,9 @@ const contentRoutes = [
   '/data/guru',
   '/data/siswa',
   '/kunjungan',
+  '/layanan',
+  '/layanan/aduan',
+  '/publikasi/prestasi',
   '/spmb',
   '/spmb/daftar',
   '/media',
@@ -76,7 +79,7 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    // Web app Apps Script spreadsheet SPMB; diisi lewat secret NUXT_SPMB_URL dan NUXT_SPMB_KUNCI
+    // Web app Apps Script spreadsheet sekolah (SPMB dan aduan); diisi lewat secret NUXT_SPMB_URL dan NUXT_SPMB_KUNCI
     spmb: { url: '', kunci: '' },
     public: {
       appsScriptUrl: process.env.NUXT_PUBLIC_APPS_SCRIPT_URL || 'https://script.google.com/macros/s/AKfycbxPgMoh21zkt6ZUaaGpXAeZXPnKM_we4HEPPjqSPC79qq-YIUw9YREyeMcfh_aYiT0/exec'
@@ -94,6 +97,8 @@ export default defineNuxtConfig({
     '/surat/**': { prerender: false },
     '/ppdb': { redirect: { to: '/spmb', statusCode: 301 } },
     '/api/spmb/**': { prerender: false, robots: false, headers: { 'cache-control': 'no-store' } },
+    '/api/layanan/**': { prerender: false, robots: false, headers: { 'cache-control': 'no-store' } },
+    '/api/prestasi': { prerender: false, robots: false },
     '/pdf-proxy/**': { prerender: false, robots: false },
     '/media/buku/**': { ogImage: false },
     '/media/video': { ogImage: false },

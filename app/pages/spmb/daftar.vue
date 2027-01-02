@@ -251,7 +251,7 @@ defineOgImage('Sekolah', { page: 'SPMB', title: 'Pra-pendaftaran Murid Baru', de
           <UFormField name="setuju">
             <UCheckbox
               v-model="state.setuju"
-              label="Saya orang tua/wali anak ini dan menyetujui data di atas dipakai sekolah untuk keperluan SPMB."
+              :label="PERSETUJUAN_SPMB"
               description="Data disimpan di Google Spreadsheet sekolah dan hanya dibuka panitia SPMB. Untuk memperbaiki atau menghapusnya, hubungi sekolah."
             />
           </UFormField>
