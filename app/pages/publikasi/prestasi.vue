@@ -1,5 +1,11 @@
 <script setup lang="ts">
-const { data, status, refresh } = useFetch<Prestasi[]>('/api/prestasi', { server: false, lazy: true })
+const { data, status, refresh } = useSimpanan<Prestasi[]>('/api/prestasi')
+
+const perTahun = computed(() => {
+  const tahun = new Map<number, Prestasi[]>()
+  for (const p of data.value ?? []) tahun.set(p.tahun, [...(tahun.get(p.tahun) ?? []), p])
+  return [...tahun].sort((a, b) => b[0] - a[0])
+})
 
 const title = 'Prestasi Murid'
 const description = 'Raihan lomba murid SD Negeri Teja II dalam bidang akademik, olahraga, seni, dan keagamaan.'
@@ -23,63 +29,88 @@ defineOgImage('Sekolah', { page: 'Prestasi', title, description })
       </div>
 
       <UAlert
-        v-if="status === 'error'"
+        v-if="status === 'error' && !data"
         color="error"
         variant="subtle"
         icon="i-lucide-circle-alert"
         title="Data prestasi belum bisa dimuat"
         :actions="[{ label: 'Coba Lagi', onClick: () => refresh() }]"
       />
-      <UPageGrid
+      <div
         v-else-if="!data"
         aria-busy="true"
+        class="space-y-4"
       >
         <USkeleton
-          v-for="i in 3"
+          v-for="i in 2"
           :key="i"
-          class="h-44"
+          class="h-36"
         />
-      </UPageGrid>
+      </div>
       <UEmpty
         v-else-if="!data.length"
         icon="i-lucide-trophy"
         title="Belum ada prestasi yang ditampilkan"
       />
-      <UPageGrid v-else>
-        <UCard
-          v-for="p in data"
-          :key="`${p.tahun}-${p.lomba}-${p.peringkat}-${p.peserta}`"
+      <div v-else>
+        <section
+          v-for="[tahun, daftar] in perTahun"
+          :key="tahun"
+          class="border-t-2 border-inverted grid lg:grid-cols-[10rem_1fr]"
         >
-          <img
-            v-if="p.foto.startsWith('https://')"
-            :src="p.foto"
-            :alt="`Foto ${p.peringkat} lomba ${p.lomba}`"
-            loading="lazy"
-            class="w-full aspect-video object-cover rounded-md mb-4"
-          >
-          <p class="text-sm font-semibold text-primary">
-            {{ p.peringkat }}
-          </p>
-          <h2 class="text-xl font-bold text-highlighted">
-            Lomba {{ p.lomba }}
+          <h2 class="text-3xl font-bold tabular-nums text-highlighted pt-6">
+            {{ tahun }}
           </h2>
-          <p class="text-sm text-muted mt-1">
-            {{ [p.tingkat && `Tingkat ${p.tingkat}`, p.jenis, p.tahun].filter(Boolean).join(', ') }}
-          </p>
-          <p
-            v-if="p.peserta"
-            class="text-sm mt-3"
-          >
-            {{ p.peserta }}
-          </p>
-          <p
-            v-if="p.penyelenggara"
-            class="text-sm text-muted mt-3"
-          >
-            Penyelenggara: {{ p.penyelenggara }}
-          </p>
-        </UCard>
-      </UPageGrid>
+          <ul class="divide-y divide-default">
+            <li
+              v-for="p in daftar"
+              :key="`${p.lomba}-${p.peringkat}-${p.peserta}`"
+              class="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] md:grid-cols-[5.5rem_1fr_1.2fr] gap-x-5 sm:gap-x-7 gap-y-5 py-8"
+            >
+              <MedaliJuara :peringkat="p.peringkat" />
+              <div class="self-center">
+                <h3 class="text-xl sm:text-2xl font-bold text-highlighted text-balance">
+                  {{ p.peringkat }} Lomba {{ p.lomba }}
+                </h3>
+                <p class="text-toned mt-1.5">
+                  {{ [p.tingkat && `Tingkat ${p.tingkat}`, p.bidang, p.jenis].filter(Boolean).join(', ') }}
+                </p>
+                <p
+                  v-if="p.penyelenggara"
+                  class="text-sm text-muted mt-1"
+                >
+                  Diselenggarakan oleh {{ p.penyelenggara }}
+                </p>
+              </div>
+              <div
+                v-if="p.peserta || p.foto.startsWith('https://')"
+                class="col-start-2 md:col-start-3 self-center space-y-4"
+              >
+                <img
+                  v-if="p.foto.startsWith('https://')"
+                  :src="p.foto"
+                  :alt="`Foto ${p.peringkat} lomba ${p.lomba}`"
+                  loading="lazy"
+                  class="w-full aspect-video object-cover rounded-md"
+                >
+                <ul
+                  v-if="p.peserta"
+                  aria-label="Peserta"
+                  :class="{ 'sm:grid-cols-2': p.peserta.includes(',') }"
+                  class="grid gap-x-8 gap-y-2 font-medium"
+                >
+                  <li
+                    v-for="nama in daftarPeserta(p.peserta)"
+                    :key="nama"
+                  >
+                    {{ nama }}
+                  </li>
+                </ul>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
     </UContainer>
   </div>
 </template>

@@ -2,7 +2,7 @@
 import type { FormSubmitEvent } from '@nuxt/ui'
 import type { z } from 'zod'
 
-const { data: status, pending } = useSpmbStatus()
+const { data: status } = useSpmbStatus()
 
 const state = reactive<Partial<z.input<typeof skemaPendaftaran>>>({ asalTk: '', setuju: undefined })
 const form = useTemplateRef('form')
@@ -101,7 +101,7 @@ defineOgImage('Sekolah', { page: 'SPMB', title: 'Pra-pendaftaran Murid Baru', de
         </div>
 
         <USkeleton
-          v-if="pending || !status"
+          v-if="!status"
           class="h-64 w-full"
         />
 
