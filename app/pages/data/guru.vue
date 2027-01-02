@@ -132,7 +132,7 @@ const { data: staffList } = await useAsyncData('page-data-guru-list', async () =
 })
 
 // Yang berlaku adalah lembar PROFIL GURU (lewat D1). Isi Nuxt Content hanya untuk HTML awal dan cadangan.
-const { data: dariSpreadsheet } = useSimpanan<StaffMember[]>('/api/guru')
+const { data: dariSpreadsheet } = useSimpanan<StaffMember[]>('/api/situs/guru')
 
 const activeStaffList = computed<StaffMember[]>(() => {
   if (dariSpreadsheet.value?.length) return dariSpreadsheet.value

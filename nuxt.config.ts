@@ -102,7 +102,7 @@ export default defineNuxtConfig({
     '/api/layanan/**': { prerender: false, robots: false, headers: { 'cache-control': 'no-store' } },
     '/api/jadu': { prerender: false, robots: false, headers: { 'cache-control': 'no-store' } },
     '/api/prestasi': { prerender: false, robots: false },
-    '/api/guru': { prerender: false, robots: false },
+    '/api/situs/**': { prerender: false, robots: false },
     '/api/sinkron': { prerender: false, robots: false, headers: { 'cache-control': 'no-store' } },
     '/aplikasi.json': { headers: { 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=3600' } },
     '/pdf-proxy/**': { prerender: false, robots: false },

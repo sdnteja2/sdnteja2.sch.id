@@ -81,16 +81,15 @@ const getInitials = (name: string) => {
             <div class="space-y-3">
               <div class="flex items-start justify-between gap-3">
                 <div class="size-14 sm:size-16 rounded-full border-2 border-primary/30 overflow-hidden bg-primary/10 text-primary flex items-center justify-center shrink-0 shadow-xs font-bold text-sm sm:text-base">
-                  <NuxtImg
+                  <img
                     v-if="item.foto"
                     :src="item.foto"
                     :alt="item.nama"
-                    format="webp"
                     width="128"
                     height="128"
                     class="size-full object-cover"
                     loading="lazy"
-                  />
+                  >
                   <span v-else>{{ getInitials(item.nama) }}</span>
                 </div>
                 <UBadge
