@@ -1,24 +1,5 @@
 <script setup lang="ts">
-const { data: terbaru, status, refresh } = useFetch<Prestasi[]>('/api/prestasi', { server: false, lazy: true })
-
-// Simpanan di peramban pengunjung tampil seketika; jawaban server selalu menggantikannya
-const KUNCI = 'sdnteja2-prestasi'
-const UMUR = 7 * 24 * 60 * 60 * 1000
-const simpanan = ref<Prestasi[]>()
-const data = computed(() => terbaru.value ?? simpanan.value)
-
-onMounted(() => {
-  try {
-    const { waktu, isi } = JSON.parse(localStorage.getItem(KUNCI) ?? '{}')
-    if (Array.isArray(isi) && Date.now() - waktu < UMUR) simpanan.value = isi
-  } catch { /* simpanan rusak atau diblokir: tunggu server */ }
-})
-watch(terbaru, (isi) => {
-  if (!isi || import.meta.server) return
-  try {
-    localStorage.setItem(KUNCI, JSON.stringify({ waktu: Date.now(), isi }))
-  } catch { /* penyimpanan penuh atau diblokir */ }
-}, { immediate: true })
+const { data, status, refresh } = useSimpanan<Prestasi[]>('/api/prestasi')
 
 const perTahun = computed(() => {
   const tahun = new Map<number, Prestasi[]>()

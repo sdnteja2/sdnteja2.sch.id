@@ -1,3 +1,5 @@
-/** Status buka/tutup formulir; dibaca di peramban karena halamannya di-prerender. */
-export const useSpmbStatus = () =>
-  useFetch<StatusSpmb>('/api/spmb/status', { key: 'spmb-status', server: false, lazy: true })
+/** Status formulir SPMB. Buka/tutup dihitung ulang dari tanggalnya supaya simpanan lama tidak salah. */
+export const useSpmbStatus = () => {
+  const { data: jadwal } = useSimpanan<StatusSpmb>('/api/spmb/status')
+  return { data: computed(() => jadwal.value && { ...jadwal.value, terbuka: spmbTerbuka(jadwal.value) }) }
+}
