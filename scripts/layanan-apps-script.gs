@@ -12,8 +12,6 @@ var KOLOM = {
   '7 Kebiasaan': ['Pekan (Senin)', 'Kelas', 'No. Absen', 'Bangun Pagi', 'Beribadah', 'Berolahraga', 'Makan Sehat',
     'Gemar Belajar', 'Bermasyarakat', 'Tidur Cepat', 'Hari Terisi', 'Hari Disahkan', 'Waktu Kirim', 'Perangkat', 'Persetujuan']
 }
-/** Berkas terpisah yang boleh diedit guru; tidak memuat data siswa. */
-var ID_DATA_SITUS = 'GANTI_DENGAN_ID_DATA_SITUS'
 var SITUS = 'https://sdnteja2.sch.id'
 /** Lembar yang disalin ke situs; perubahan di lembar lain tidak memicu apa pun. */
 var LEMBAR_SITUS = ['TTDE', 'PRESTASI', 'Pengaturan SPMB', 'PROFIL GURU', 'ALUMNI']
@@ -176,7 +174,7 @@ function tautan(v) {
 }
 
 function bacaGuru() {
-  return bacaLembar(SpreadsheetApp.openById(ID_DATA_SITUS).getSheetByName('PROFIL GURU')).filter(function (b) {
+  return bacaLembar(bukaBerkas().getSheetByName('PROFIL GURU')).filter(function (b) {
     return b('Tampil di Situs') === 'TRUE' && b('Nama')
   }).map(function (b) {
     var socials = {}
@@ -191,7 +189,7 @@ function bacaGuru() {
 }
 
 function bacaAlumni() {
-  return bacaLembar(SpreadsheetApp.openById(ID_DATA_SITUS).getSheetByName('ALUMNI')).filter(function (b) {
+  return bacaLembar(bukaBerkas().getSheetByName('ALUMNI')).filter(function (b) {
     return b('Tampil di Situs') === 'TRUE' && b('Nama')
   }).map(function (b) {
     return {
@@ -244,10 +242,8 @@ function saatDiubah(e) {
 /** Jalankan sekali dari editor. Aman diulang: pemicu lama diganti. */
 function pasangPemicu() {
   ScriptApp.getProjectTriggers().forEach(function (p) { ScriptApp.deleteTrigger(p) })
-  ;[ID_SPREADSHEET, ID_DATA_SITUS].forEach(function (id) {
-    ScriptApp.newTrigger('saatDiubah').forSpreadsheet(id).onEdit().create()
-    ScriptApp.newTrigger('saatDiubah').forSpreadsheet(id).onChange().create()
-  })
+  ScriptApp.newTrigger('saatDiubah').forSpreadsheet(ID_SPREADSHEET).onEdit().create()
+  ScriptApp.newTrigger('saatDiubah').forSpreadsheet(ID_SPREADSHEET).onChange().create()
   ScriptApp.newTrigger('sinkron').timeBased().everyHours(1).create()
   sinkron()
 }
