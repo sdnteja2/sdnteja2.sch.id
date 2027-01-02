@@ -70,7 +70,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 429, statusMessage: 'Jatah pertanyaan hari ini sudah habis. Tanya lagi besok, ya', data: { habis: true } })
   }
 
-  const semua = pengetahuan ??= await ASSETS.fetch('https://aset/teja.json').then(r => r.json() as Promise<PotonganTeja[]>)
+  const semua = pengetahuan ?? await ASSETS.fetch('https://aset/teja.json').then(r => r.json() as Promise<PotonganTeja[]>)
+  pengetahuan = semua
   // Pertanyaan lanjutan seperti "kalau syaratnya?" ikut mencari dengan pertanyaan sebelumnya
   const sebelumnya = riwayat.findLast(r => r.dari === 'orang')?.teks ?? ''
   const potongan = [
@@ -83,7 +84,7 @@ export default defineEventHandler(async (event) => {
 
   const hasil = await AI.run(MODEL, {
     messages: [
-      { role: 'system', content: `${PERINTAH}\n\nSUMBER\n${potongan.map((p, i) => `[${i + 1}] ${p.judul}\n${p.isi}`).join('\n\n')}` },
+      { role: 'system', content: `${PERINTAH}\n\nHari ini ${new Date().toLocaleDateString('id-ID', { dateStyle: 'full', timeZone: 'Asia/Jakarta' })}. Jadwal yang sudah lewat jangan disebut sebagai jadwal yang akan datang.\n\nSUMBER\n${potongan.map((p, i) => `[${i + 1}] ${p.judul}\n${p.isi}`).join('\n\n')}` },
       ...riwayat.map(r => ({ role: r.dari === 'orang' ? 'user' : 'assistant', content: r.teks })),
       { role: 'user', content: pertanyaan }
     ],
