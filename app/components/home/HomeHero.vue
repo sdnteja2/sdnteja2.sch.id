@@ -7,13 +7,6 @@ interface HighlightItem {
   description: string
 }
 
-interface MascotData {
-  src: string
-  alt?: string
-  title?: string
-  description?: string
-}
-
 interface HeroData {
   headline?: string
   title?: string
@@ -21,11 +14,6 @@ interface HeroData {
   description?: string
   links?: ButtonProps[]
   highlights?: HighlightItem[]
-  image?: {
-    src: string
-    alt?: string
-  }
-  mascot?: MascotData
 }
 
 const props = defineProps<{
@@ -51,6 +39,14 @@ const links = computed<ButtonProps[]>(() => [
     : []),
   ...(props.data?.links?.length ? props.data.links : defaultLinks)
 ])
+
+const { terbuka, mood, tanya } = useJadu()
+const isian = ref('')
+const kirim = () => {
+  terbuka.value = true
+  tanya(isian.value)
+  isian.value = ''
+}
 
 const defaultHighlights: HighlightItem[] = [
   {
@@ -112,58 +108,40 @@ const defaultHighlights: HighlightItem[] = [
         {{ props.data?.description || 'Selamat datang di website resmi SD Negeri Teja II. Kami berkomitmen menghadirkan ekosistem pendidikan dasar yang ramah anak, berakar pada budi pekerti luhur, serta mendorong setiap siswa berkembang dengan gembira dan berprestasi.' }}
       </template>
 
-      <!-- Right Slot: Showcase Foto Gedung Sekolah & Maskot Resmi -->
+      <!-- Jadu menyapa; pertanyaan di sini langsung membuka percakapannya -->
       <template #default>
-        <div class="relative w-full rounded-3xl border border-default/70 bg-elevated shadow-sm overflow-hidden">
-          <!-- Foto Gedung Sekolah Asli -->
-          <div class="relative aspect-16/10 w-full overflow-hidden bg-muted">
-            <NuxtImg
-              :src="props.data?.image?.src || '/cover/sekolah.webp'"
-              :alt="props.data?.image?.alt || 'Gedung SDN Teja II'"
-              format="webp"
-              :placeholder="[24, 15, 20, 0.3]"
-              class="size-full object-cover transition-transform duration-500 hover:scale-105 [image-rendering:pixelated]"
+        <div class="w-full max-w-md mx-auto max-lg:order-first">
+          <div class="relative mx-auto w-40 sm:w-56 lg:w-80">
+            <div class="absolute inset-x-[18%] bottom-[4%] h-[7%] rounded-[50%] bg-black/10 dark:bg-black/40" />
+            <JaduMaskot
+              :mood="mood"
+              class="relative w-full cursor-pointer"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-            <div class="absolute bottom-4 left-4 right-4 text-white">
-              <div class="flex items-center gap-2 mb-1">
-                <img
-                  src="/logo.svg"
-                  alt="Logo SDN Teja 2"
-                  class="size-7 object-contain drop-shadow"
-                >
-                <span class="text-sm font-bold tracking-wide">SDN TEJA II</span>
-              </div>
-              <p class="text-xs text-white/90">
-                Jl. Desa Teja, Kec. Rajagaluh, Kab. Majalengka 45472
-              </p>
-            </div>
           </div>
-
-          <!-- Keterangan Lingkungan Sekolah & Maskot Literasi -->
-          <div class="p-5 flex items-center justify-between gap-4 border-t border-default/60 bg-muted/10">
-            <div class="space-y-1">
-              <div class="flex items-center gap-1.5 text-primary font-semibold text-sm">
-                <UIcon
-                  name="i-lucide-smile"
-                  class="size-4"
-                />
-                <span>{{ props.data?.mascot?.title || 'Pendidikan Karakter & Literasi' }}</span>
-              </div>
-              <p class="text-xs text-muted leading-relaxed">
-                {{ props.data?.mascot?.description || 'Belajar gembira, berdisiplin positif, dan saling menghargai sejak usia dini.' }}
-              </p>
-            </div>
-            <div class="shrink-0">
-              <NuxtImg
-                :src="props.data?.mascot?.src || '/maskot/bacabuku.webp'"
-                :alt="props.data?.mascot?.alt || 'Maskot SDN Teja II'"
-                format="webp"
-                :placeholder="[16, 16, 20, 0.3]"
-                class="size-16 sm:size-20 object-contain drop-shadow-sm [image-rendering:pixelated]"
-              />
-            </div>
-          </div>
+          <p class="mt-4 text-center text-lg font-semibold text-highlighted">
+            Halo, aku Jadu! Mau tanya apa?
+          </p>
+          <form
+            class="mt-3 flex gap-2"
+            @submit.prevent="kirim"
+          >
+            <UInput
+              v-model="isian"
+              size="xl"
+              variant="outline"
+              maxlength="500"
+              autocomplete="off"
+              placeholder="Apa syarat masuk kelas 1?"
+              aria-label="Tanya Jadu tentang SDN Teja II"
+              class="flex-1"
+            />
+            <UButton
+              type="submit"
+              size="xl"
+              icon="i-lucide-send"
+              aria-label="Tanya"
+            />
+          </form>
         </div>
       </template>
 

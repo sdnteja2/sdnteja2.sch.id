@@ -28,14 +28,6 @@ hero:
       size: lg
       color: neutral
       variant: subtle
-  image:
-    src: /cover/sekolah.webp
-    alt: Gedung SDN Teja II
-  mascot:
-    src: /maskot/bacabuku.webp
-    alt: Maskot SDN Teja II
-    title: Pendidikan Karakter & Literasi
-    description: Belajar gembira, berdisiplin positif, dan saling menghargai sejak usia dini.
   highlights:
     - icon: i-lucide-badge-check
       title: "NPSN Resmi: 20246133"
