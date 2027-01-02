@@ -1,77 +1,37 @@
 title: Transparansi Anggaran Dana BOS
-description: Laporan rencana dan realisasi Bantuan Operasional Satuan Pendidikan (BOSP) Reguler SD Negeri Teja II untuk keterbukaan informasi dan akuntabilitas pendidikan.
-fiscal_year: Tahun Anggaran 2025
-student_count: 109
-unit_cost: 920000
-total_budget: 100280000
-phases:
-  - phase: Penyaluran Tahap I
-    period: Januari - Juni 2025
-    percentage: 50%
-    amount: 50140000
-    status: Terealisasi
-    date: 24 Maret 2025
-  - phase: Penyaluran Tahap II
-    period: Juli - Desember 2025
-    percentage: 50%
-    amount: 50140000
-    status: Berjalan
-    date: 18 Agustus 2025
-allocations:
-  - component: Kegiatan Pembelajaran & Ekstrakurikuler
-    category: Kurikulum & Kesiswaan
-    amount: 22030000
-    percentage: 22.0
-    description: Pengadaan bahan pembelajaran Kurikulum Merdeka, perlengkapan belajar tematik, kegiatan pramuka, seni tari, dan olahraga.
-    icon: i-lucide-book-open
-  - component: Pemeliharaan Sarana & Prasarana
-    category: Sarpras & Lingkungan
-    amount: 17810000
-    percentage: 17.8
-    description: Pengecatan ruang kelas, perbaikan sanitasi/toilet, perbaikan pintu jendela, dan perawatan berkala gedung sekolah.
-    icon: i-lucide-wrench
-  - component: Pengembangan Perpustakaan & Literasi
-    category: Literasi Sekolah
-    amount: 15070000
-    percentage: 15.0
-    description: Pengadaan buku teks utama kurikulum merdeka, buku pengayaan pojok baca, dan pemeliharaan koleksi perpustakaan.
-    icon: i-lucide-library
-  - component: Administrasi Kegiatan Persekolahan
-    category: Operasional Satuan Pendidikan
-    amount: 14050000
-    percentage: 14.0
-    description: Kebutuhan ATK kantor & guru, langganan daya dan jasa (listrik, internet sekolah), dan surat-menyurat resmi.
-    icon: i-lucide-clipboard-list
-  - component: Asesmen & Evaluasi Pembelajaran
-    category: Asesmen Akademik
-    amount: 12230000
-    percentage: 12.2
-    description: Penyelenggaraan Asesmen Sumatif (PTS, PAS), Asesmen Nasional Berbasis Komputer (ANBK), dan pelaporan hasil belajar.
-    icon: i-lucide-file-check
-  - component: Penyediaan Alat Multi Media & IT
-    category: Digitalisasi Pembelajaran
-    amount: 8320000
-    percentage: 8.3
-    description: Pemeliharaan proyektor, pemeliharaan lab komputer, router internet kelas, dan sarana multimedia pendukung guru.
-    icon: i-lucide-monitor
-  - component: Honorarium Pendidik & Staf Non-ASN
-    category: Tenaga Kependidikan
-    amount: 5870000
-    percentage: 5.9
-    description: Pembayaran honorarium guru honorer yang terdata resmi di Dapodik sesuai juknis kementerian.
-    icon: i-lucide-user-check
-  - component: Pelaksanaan Penerimaan Peserta Didik Baru (PPDB)
-    category: Kesiswaan Baru
-    amount: 2940000
-    percentage: 2.9
-    description: Sosialisasi PPDB, formulir pendaftaran, verifikasi berkas zonasi, dan Masa Pengenalan Lingkungan Sekolah (MPLS).
-    icon: i-lucide-user-plus
-  - component: Pengembangan Keprofesian Berkelanjutan (PKB)
-    category: Kompetensi Guru
-    amount: 1960000
-    percentage: 2.0
-    description: Partisipasi guru dalam Kelompok Kerja Guru (KKG), seminar peningkatan kompetensi, dan pelatihan metode ajar.
-    icon: i-lucide-graduation-cap
+description: Dana BOS Reguler yang diterima SD Negeri Teja II dan dipakai untuk apa saja, dari laporan bulanan sekolah ke Dinas Pendidikan.
+# Cadangan saja. Yang tampil di situs adalah lembar DANA BOS di spreadsheet sekolah.
+tahun:
+  - tahun: '2026'
+    pagu: 100280000
+    bulan:
+      - { bulan: Januari, terima: 50140000, barang: 0, mesin: 0, aset: 0, saldo: 50140000 }
+      - { bulan: Februari, terima: 0, barang: 11991050, mesin: 2860000, aset: 0, saldo: 35288950 }
+      - { bulan: Maret, terima: 0, barang: 0, mesin: 0, aset: 0, saldo: 35288950 }
+      - { bulan: April, terima: 0, barang: 16935000, mesin: 0, aset: 0, saldo: 18353950 }
+      - { bulan: Mei, terima: 0, barang: 2589950, mesin: 0, aset: 10555000, saldo: 5209000 }
+      - { bulan: Juni, terima: 0, barang: 5209000, mesin: 0, aset: 0, saldo: 0 }
+      - { bulan: Juli, terima: 0, barang: 0, mesin: 0, aset: 0, saldo: 0 }
+      - { bulan: Agustus, terima: 50140000, barang: 0, mesin: 0, aset: 0, saldo: 50140000 }
+      - { bulan: September, terima: 0, barang: 16279300, mesin: 0, aset: 0, saldo: 33860700 }
+      - { bulan: Oktober, terima: 0, barang: 0, mesin: 0, aset: 0, saldo: 33860700 }
+      - { bulan: November, terima: 0, barang: 19128500, mesin: 1650000, aset: 6294500, saldo: 6787700 }
+      - { bulan: Desember, terima: 0, barang: 6787700, mesin: 0, aset: 0, saldo: 0 }
+  - tahun: '2025'
+    pagu: 98440000
+    bulan:
+      - { bulan: Januari, terima: 49220000, barang: 0, mesin: 0, aset: 0, saldo: 49220000 }
+      - { bulan: Februari, terima: 0, barang: 12918875, mesin: 320900, aset: 0, saldo: 35980225 }
+      - { bulan: Maret, terima: 0, barang: 12654860, mesin: 0, aset: 5209200, saldo: 18116165 }
+      - { bulan: April, terima: 0, barang: 6902180, mesin: 0, aset: 0, saldo: 11213985 }
+      - { bulan: Mei, terima: 0, barang: 5169885, mesin: 0, aset: 0, saldo: 6044100 }
+      - { bulan: Juni, terima: 0, barang: 6044100, mesin: 0, aset: 0, saldo: 0 }
+      - { bulan: Juli, terima: 0, barang: 0, mesin: 0, aset: 0, saldo: 0 }
+      - { bulan: Agustus, terima: 49220000, barang: 17539095, mesin: 0, aset: 0, saldo: 31680905 }
+      - { bulan: September, terima: 0, barang: 5138180, mesin: 8503000, aset: 4643100, saldo: 13396625 }
+      - { bulan: Oktober, terima: 0, barang: 3585180, mesin: 0, aset: 0, saldo: 9811445 }
+      - { bulan: November, terima: 0, barang: 4614090, mesin: 0, aset: 0, saldo: 5197355 }
+      - { bulan: Desember, terima: 0, barang: 5197355, mesin: 0, aset: 0, saldo: 0 }
 principles:
   - title: Fleksibel
     desc: Pengelolaan dana dioptimalkan berdasarkan kebutuhan mendesak dan prioritas nyata sekolah.

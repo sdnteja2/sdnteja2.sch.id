@@ -97,26 +97,6 @@ const createExtracurricularSchema = () =>
     icon: property(z.string().nonempty()).editor({ input: 'icon' })
   })
 
-const createBosPhaseSchema = () =>
-  z.object({
-    phase: z.string().nonempty(),
-    period: z.string().nonempty(),
-    percentage: z.string().nonempty(),
-    amount: z.number().int(),
-    status: z.string().nonempty(),
-    date: z.string().nonempty()
-  })
-
-const createBosAllocationSchema = () =>
-  z.object({
-    component: z.string().nonempty(),
-    category: z.string().nonempty(),
-    amount: z.number().int(),
-    percentage: z.number(),
-    description: z.string().nonempty(),
-    icon: property(z.string().nonempty()).editor({ input: 'icon' })
-  })
-
 export const collections = {
   index: defineCollection({
     source: '0.index.yml',
@@ -256,18 +236,18 @@ export const collections = {
     schema: z.object({
       title: z.string().nonempty(),
       description: property(z.string().nonempty()).editor({ input: 'textarea' }),
-      fiscal_year: z.string().nonempty(),
-      student_count: z.number().int(),
-      unit_cost: z.number().int(),
-      total_budget: z.number().int(),
-      rekening: z.object({
-        bank: z.string().nonempty(),
-        branch: z.string().nonempty(),
-        account_number: z.string().nonempty(),
-        account_name: z.string().nonempty()
-      }).optional(),
-      phases: z.array(createBosPhaseSchema()),
-      allocations: z.array(createBosAllocationSchema()),
+      tahun: z.array(z.object({
+        tahun: z.string().nonempty(),
+        pagu: z.number().int(),
+        bulan: z.array(z.object({
+          bulan: z.string().nonempty(),
+          terima: z.number().int(),
+          barang: z.number().int(),
+          mesin: z.number().int(),
+          aset: z.number().int(),
+          saldo: z.number().int()
+        }))
+      })),
       principles: z.array(z.object({
         title: z.string().nonempty(),
         desc: z.string().nonempty(),
