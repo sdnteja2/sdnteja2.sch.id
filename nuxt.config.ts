@@ -1,6 +1,7 @@
-import { existsSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import tresTemplateOptions from '@tresjs/core/template-compiler-options'
+import { potongHalaman } from './shared/utils/teja'
 
 const contentRoutes = [
   '/',
@@ -98,6 +99,7 @@ export default defineNuxtConfig({
     '/ppdb': { redirect: { to: '/spmb', statusCode: 301 } },
     '/api/spmb/**': { prerender: false, robots: false, headers: { 'cache-control': 'no-store' } },
     '/api/layanan/**': { prerender: false, robots: false, headers: { 'cache-control': 'no-store' } },
+    '/api/teja': { prerender: false, robots: false, headers: { 'cache-control': 'no-store' } },
     '/api/prestasi': { prerender: false, robots: false },
     '/pdf-proxy/**': { prerender: false, robots: false },
     '/media/buku/**': { ogImage: false },
@@ -162,6 +164,20 @@ export default defineNuxtConfig({
       } catch (err) {
         console.warn('Failed to build search index:', err)
       }
+    },
+    // Pengetahuan asisten Teja: isi halaman situs saja, tanpa halaman per buku dan per video.
+    // Artikel PPDB 2025 dikecualikan karena tanggalnya sudah lewat; rujukan SPMB adalah halaman /spmb
+    'nitro:init'(nitro) {
+      nitro.hooks.hook('prerender:done', () => {
+        const folder = nitro.options.output.publicDir
+        const potongan = readdirSync(folder, { recursive: true, encoding: 'utf-8' })
+          .map(f => f.replaceAll('\\', '/'))
+          .filter(f => f.endsWith('.md') && !/^(sitemap|media\/(buku|video)\/|publikasi\/artikel\/penerimaan-peserta)/.test(f))
+          .flatMap(f => potongHalaman(readFileSync(resolve(folder, f), 'utf-8'), f === 'index.md' ? '/' : `/${f.slice(0, -3)}`))
+        if (!potongan.length) throw new Error('Pengetahuan Teja kosong: halaman .md tidak ditemukan')
+        writeFileSync(resolve(folder, 'teja.json'), JSON.stringify(potongan), 'utf-8')
+        console.info(`Pengetahuan Teja: ${potongan.length} potongan`)
+      })
     },
     'nitro:config'() {
       const metaPath = resolve(process.cwd(), '.nuxt/component-meta.mjs')

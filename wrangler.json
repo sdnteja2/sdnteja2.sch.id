@@ -7,11 +7,17 @@
 		"directory": "./.output/public",
 		"binding": "ASSETS"
 	},
+	"ai": { "binding": "AI" },
 	"ratelimits": [
 		{
 			"name": "SPMB_LIMIT",
 			"namespace_id": "2701",
 			"simple": { "limit": 10, "period": 60 }
+		},
+		{
+			"name": "TEJA_LIMIT",
+			"namespace_id": "2702",
+			"simple": { "limit": 6, "period": 60 }
 		}
 	]
 }
