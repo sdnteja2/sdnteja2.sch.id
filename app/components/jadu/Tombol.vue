@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { terbuka } = useTeja()
+const { terbuka } = useJadu()
 </script>
 
 <template>
@@ -7,10 +7,10 @@ const { terbuka } = useTeja()
     color="neutral"
     variant="ghost"
     size="sm"
-    aria-label="Tanya Teja, asisten SDN Teja II"
+    aria-label="Tanya Jadu, asisten SDN Teja II"
     class="p-1"
     @click="terbuka = true"
   >
-    <TejaMaskot class="size-7" />
+    <JaduMaskot class="size-7" />
   </UButton>
 </template>

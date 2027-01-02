@@ -6,7 +6,8 @@ const kelompok = [
       { title: 'Aduan dan Saran', description: 'Sampaikan masalah atau masukan. Nama boleh dikosongkan.', icon: 'i-lucide-message-square-warning', to: '/layanan/aduan' },
       { title: 'Penerimaan Murid Baru', description: 'Syarat usia, berkas, dan jadwal masuk kelas 1.', icon: 'i-lucide-clipboard-pen', to: '/spmb' },
       { title: 'Penggunaan Dana BOS', description: 'Rincian anggaran sekolah yang bisa dilihat siapa saja.', icon: 'i-lucide-receipt', to: '/data/bos' },
-      { title: 'Lokasi dan Kontak', description: 'Alamat, peta, dan cara menghubungi sekolah.', icon: 'i-lucide-map-pin', to: '/data/sekolah#kontak' }
+      { title: 'Lokasi dan Kontak', description: 'Alamat, peta, dan cara menghubungi sekolah.', icon: 'i-lucide-map-pin', to: '/data/sekolah#kontak' },
+      { title: 'Panduan Orang Tua', description: 'Cara memakai situs ini dan menemani anak belajar.', icon: 'i-lucide-house', to: '/publikasi/panduan/orang-tua' }
     ]
   },
   {

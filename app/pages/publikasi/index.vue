@@ -37,11 +37,11 @@ const publicationLinks = [
     badge: 'Galeri Aktivitas'
   },
   {
-    title: 'Panduan Pembelajaran',
-    desc: 'Pedoman kurikulum resmi, pembelajaran mendalam, Capaian Pembelajaran, dan modul ajar guru.',
+    title: 'Panduan Sekolah',
+    desc: 'Panduan untuk orang tua dan guru: layanan sekolah, kokurikuler, asesmen, menulis, dan IPAS.',
     icon: 'i-lucide-book-open',
     to: '/publikasi/panduan',
-    badge: 'Pedoman Kurikulum'
+    badge: 'Orang Tua dan Guru'
   }
 ]
 </script>

@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import tresTemplateOptions from '@tresjs/core/template-compiler-options'
-import { potongHalaman } from './shared/utils/teja'
+import { buatHalamanAplikasi } from './scripts/halaman-aplikasi'
+import { potongHalaman } from './shared/utils/jadu'
 
 const contentRoutes = [
   '/',
@@ -23,7 +24,7 @@ const contentRoutes = [
   '/publikasi/berita',
   '/publikasi/kegiatan',
   '/publikasi/panduan',
-  '/publikasi/panduan/ipas'
+  ...['orang-tua', 'ipas', 'kokurikuler', 'asesmen', 'menulis'].map(p => `/publikasi/panduan/${p}`)
 ]
 
 const mapContentDir = (dir: string, prefix: string) => {
@@ -99,8 +100,9 @@ export default defineNuxtConfig({
     '/ppdb': { redirect: { to: '/spmb', statusCode: 301 } },
     '/api/spmb/**': { prerender: false, robots: false, headers: { 'cache-control': 'no-store' } },
     '/api/layanan/**': { prerender: false, robots: false, headers: { 'cache-control': 'no-store' } },
-    '/api/teja': { prerender: false, robots: false, headers: { 'cache-control': 'no-store' } },
+    '/api/jadu': { prerender: false, robots: false, headers: { 'cache-control': 'no-store' } },
     '/api/prestasi': { prerender: false, robots: false },
+    '/aplikasi.json': { headers: { 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=3600' } },
     '/pdf-proxy/**': { prerender: false, robots: false },
     '/media/buku/**': { ogImage: false },
     '/media/video': { ogImage: false },
@@ -165,7 +167,7 @@ export default defineNuxtConfig({
         console.warn('Failed to build search index:', err)
       }
     },
-    // Pengetahuan asisten Teja: isi halaman situs saja, tanpa halaman per buku dan per video.
+    // Pengetahuan asisten Jadu: isi halaman situs saja, tanpa halaman per buku dan per video.
     // Artikel PPDB 2025 dikecualikan karena tanggalnya sudah lewat; rujukan SPMB adalah halaman /spmb
     'nitro:init'(nitro) {
       nitro.hooks.hook('prerender:done', () => {
@@ -174,9 +176,11 @@ export default defineNuxtConfig({
           .map(f => f.replaceAll('\\', '/'))
           .filter(f => f.endsWith('.md') && !/^(sitemap|media\/(buku|video)\/|publikasi\/artikel\/penerimaan-peserta)/.test(f))
           .flatMap(f => potongHalaman(readFileSync(resolve(folder, f), 'utf-8'), f === 'index.md' ? '/' : `/${f.slice(0, -3)}`))
-        if (!potongan.length) throw new Error('Pengetahuan Teja kosong: halaman .md tidak ditemukan')
-        writeFileSync(resolve(folder, 'teja.json'), JSON.stringify(potongan), 'utf-8')
-        console.info(`Pengetahuan Teja: ${potongan.length} potongan`)
+        if (!potongan.length) throw new Error('Pengetahuan Jadu kosong: halaman .md tidak ditemukan')
+        writeFileSync(resolve(folder, 'jadu.json'), JSON.stringify(potongan), 'utf-8')
+        const halaman = buatHalamanAplikasi(folder)
+        writeFileSync(resolve(folder, 'aplikasi.json'), JSON.stringify(halaman), 'utf-8')
+        console.info(`Pengetahuan Jadu: ${potongan.length} potongan, aplikasi: ${halaman.length} halaman`)
       })
     },
     'nitro:config'() {

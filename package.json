@@ -40,6 +40,7 @@
     "@types/three": "^0.187.0",
     "@types/youtube": "^0.3.0",
     "eslint": "^10.16.0",
+    "micromark": "4.0.3",
     "nuxtseo-devtools-host": "^1.0.3",
     "nuxtseo-layer-devtools": "^6.0.2",
     "typescript": "^6.0.3",

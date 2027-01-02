@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { ContentNavigationItem } from '@nuxt/content'
+
 const route = useRoute()
 const guideParam = computed(() => String(route.params.guide || ''))
 
@@ -14,10 +16,6 @@ if (!page.value) {
   })
 }
 
-const { data: surround } = await useAsyncData(`panduan-surround-${route.path}`, () =>
-  queryCollectionItemSurroundings('panduan', route.path)
-)
-
 const { data: rawChapters } = await useAsyncData(`panduan-toc-${guideParam.value}`, () =>
   queryCollection('panduan').where('guide', '=', guideParam.value).all()
 )
@@ -28,6 +26,13 @@ const allChapters = computed(() => {
     const chapB = b.chapter ?? Number(b.stem?.match(/(?:^|\/)(\d+)\./)?.[1] ?? 999)
     return chapA - chapB
   })
+})
+
+// Bab sebelum dan sesudah hanya di dalam panduan yang sama
+const surround = computed(() => {
+  const n = allChapters.value.findIndex(c => c.path === route.path)
+  const tautan = (c?: typeof allChapters.value[number]) => c && { title: c.title, path: c.path, description: c.description, icon: c.icon }
+  return [tautan(allChapters.value[n - 1]), tautan(allChapters.value[n + 1])] as ContentNavigationItem[]
 })
 
 useSeoMeta({

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { terbuka, pesan, menunggu, mood, tanya } = useTeja()
+const { terbuka, pesan, menunggu, mood, tanya } = useJadu()
 const isian = ref('')
 const akhir = useTemplateRef<HTMLElement>('akhir')
 
@@ -20,7 +20,7 @@ watch(() => [pesan.value.length, pesan.value.at(-1)?.teks.length, menunggu.value
 <template>
   <USlideover
     v-model:open="terbuka"
-    title="Teja"
+    title="Jadu"
     description="Asisten SDN Teja II"
     :ui="{ content: 'max-w-md', body: 'flex flex-col', footer: 'flex-col items-stretch gap-2' }"
   >
@@ -43,9 +43,9 @@ watch(() => [pesan.value.length, pesan.value.at(-1)?.teks.length, menunggu.value
         class="my-auto space-y-6"
       >
         <div class="text-center">
-          <TejaMaskot class="w-40 mx-auto" />
+          <JaduMaskot class="w-40 mx-auto" />
           <p class="mt-4 text-muted">
-            Halo, saya Teja. Tanya apa saja tentang SDN Teja II.
+            Halo, saya Jadu. Tanya apa saja tentang SDN Teja II.
           </p>
         </div>
         <div class="space-y-1">
@@ -83,7 +83,7 @@ watch(() => [pesan.value.length, pesan.value.at(-1)?.teks.length, menunggu.value
             v-else
             class="flex items-start gap-3"
           >
-            <TejaMaskot
+            <JaduMaskot
               class="size-9 shrink-0"
               :mood="i === pesan.length - 1 ? mood : 'diam'"
             />
@@ -119,11 +119,11 @@ watch(() => [pesan.value.length, pesan.value.at(-1)?.teks.length, menunggu.value
           v-if="menunggu && mood === 'berpikir'"
           class="flex items-center gap-3 text-muted"
         >
-          <TejaMaskot
+          <JaduMaskot
             class="size-9 shrink-0"
             mood="berpikir"
           />
-          Teja sedang mencari di situs sekolah...
+          Jadu sedang mencari di situs sekolah...
         </div>
         <div ref="akhir" />
       </div>
@@ -133,7 +133,7 @@ watch(() => [pesan.value.length, pesan.value.at(-1)?.teks.length, menunggu.value
       <UChatPrompt
         v-model="isian"
         placeholder="Tulis pertanyaan tentang sekolah"
-        :maxlength="TEJA_PANJANG_MAKS"
+        :maxlength="JADU_PANJANG_MAKS"
         variant="subtle"
         @submit="kirim"
       >
