@@ -9,7 +9,7 @@ type D1 = {
   batch: (isi: unknown[]) => Promise<unknown>
 }
 
-export interface BarisSalinan { jenis: 'surat' | 'prestasi' | 'spmb' | 'guru' | 'alumni', kunci: string, isi: object }
+export interface BarisSalinan { jenis: 'surat' | 'prestasi' | 'spmb' | 'guru' | 'alumni' | 'siswa', kunci: string, isi: object }
 
 export const SQL_SALINAN = {
   tabel: 'CREATE TABLE IF NOT EXISTS salinan (jenis TEXT NOT NULL, kunci TEXT NOT NULL, isi TEXT NOT NULL, PRIMARY KEY (jenis, kunci))',

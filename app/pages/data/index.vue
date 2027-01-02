@@ -16,10 +16,10 @@ const defaultDataLinks = [
   },
   {
     title: 'Data Siswa & Kesiswaan',
-    desc: 'Rekapitulasi 110 peserta didik per rombel, program pembiasaan karakter, dan ragam ekstrakurikuler.',
+    desc: 'Rekapitulasi peserta didik per rombel, program pembiasaan karakter, dan ragam ekstrakurikuler.',
     icon: 'i-lucide-graduation-cap',
     to: '/data/siswa',
-    badge: '6 Rombel (110 Siswa)'
+    badge: '6 Rombel'
   },
   {
     title: 'Anggaran Dana BOS',
